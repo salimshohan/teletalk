@@ -1,3 +1,70 @@
+const BD_LOCATIONS = {
+  "Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],
+  "Bandarban": ["Alikadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"],
+  "Barguna": ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
+  "Barishal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
+  "Bhola": ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
+  "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
+  "Brahmanbaria": ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
+  "Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
+  "Chapainawabganj": ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
+  "Chattogram": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda", "Chattogram Sadar"],
+  "Chuadanga": ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
+  "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhia"],
+  "Cumilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohorgonj", "Muradnagar", "Nangalkot", "Titas"],
+  "Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar", "Tejgaon", "Mirpur", "Dhanmondi", "Gulshan", "Uttara", "Mohammadpur", "Motijheel", "Pallabi", "Ramna", "Sabujbagh", "Demra", "Kotwali", "Lalbagh", "Sutrapur", "Cantonment", "Badda", "Kafrul", "Kamrangirchar", "Khilgaon", "Khilkhet", "Shyampur", "Turag", "Uttar Khan", "Dakkhin Khan", "Paltan", "New Market", "Shahbagh", "Hazaribagh", "Jatrabari", "Kadamtali", "Kalabagan", "Sher-e-Bangla Nagar", "Adabor", "Bimanbandar", "Darus Salam", "Gendaria", "Mugda", "Rampura", "Rupnagar", "Shah Ali", "Vatara", "Wari"],
+  "Dinajpur": ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
+  "Faridpur": ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
+  "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
+  "Gaibandha": ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],
+  "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur", "Tongi"],
+  "Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
+  "Habiganj": ["Ajmiriganj", "Bahubal", "Baniyachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"],
+  "Jamalpur": ["Baksiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
+  "Jashore": ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
+  "Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"],
+  "Jhenaidah": ["Harinakunda", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+  "Joypurhat": ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
+  "Khagrachhari": ["Dighinala", "Guimara", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
+  "Khulna": ["Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada", "Khulna Sadar", "Sonadanga", "Khalishpur", "Daulatpur", "Khan Jahan Ali"],
+  "Kishoreganj": ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
+  "Kurigram": ["Bhurungamari", "Char Rajibpur", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],
+  "Kushtia": ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
+  "Lakshmipur": ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
+  "Lalmonirhat": ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
+  "Madaripur": ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
+  "Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
+  "Manikganj": ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shivalaya", "Singair"],
+  "Meherpur": ["Gangni", "Meherpur Sadar", "Mujibnagar"],
+  "Moulvibazar": ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"],
+  "Munshiganj": ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
+  "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
+  "Naogaon": ["Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mahadebpur", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
+  "Narail": ["Kalia", "Lohagara", "Narail Sadar"],
+  "Narayanganj": ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
+  "Narsingdi": ["Belabo", "Monohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
+  "Natore": ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
+  "Netrokona": ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],
+  "Nilphamari": ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
+  "Noakhali": ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
+  "Pabna": ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],
+  "Panchagarh": ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"],
+  "Patuakhali": ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],
+  "Pirojpur": ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad", "Pirojpur Sadar"],
+  "Rajbari": ["Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha", "Rajbari Sadar"],
+  "Rajshahi": ["Bagha", "Bagmara", "Boalia", "Charghat", "Durgapur", "Godagari", "Matihar", "Mohanpur", "Paba", "Puthia", "Rajpara", "Shah Makhdum", "Tanore"],
+  "Rangamati": ["Baghaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
+  "Rangpur": ["Badarganj", "Gangachhara", "Kaunia", "Mitha Pukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
+  "Satkhira": ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],
+  "Shariatpur": ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"],
+  "Sherpur": ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"],
+  "Sirajganj": ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],
+  "Sunamganj": ["Bishwamvarpur", "Chhatak", "Derai", "Dharmapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Sunamganj Sadar", "Tahirpur"],
+  "Sylhet": ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],
+  "Tangail": ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],
+  "Thakurgaon": ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"]
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   const listView = document.getElementById('listView');
   const formView = document.getElementById('formView');
@@ -15,7 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let profiles = [];
 
-  // Cross-browser Storage API (Firefox native browser.storage + Chrome/Brave chrome.storage)
   const storageAPI = (typeof browser !== 'undefined' && browser.storage && browser.storage.local)
     ? browser.storage.local
     : (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null);
@@ -25,7 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
     statusDiv.className = 'status ' + type;
   }
 
-  // Safe SVG Icon Builder (CSP & Mozilla AMO compliant)
   function createFaIcon(pathD) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'fa');
@@ -43,9 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
     trash: 'M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z'
   };
 
-  // Populate 64 Districts
   function initDistricts() {
-    if (typeof BD_LOCATIONS === 'undefined') return;
     const districts = Object.keys(BD_LOCATIONS).sort();
     [presDistSelect, permDistSelect].forEach(sel => {
       sel.textContent = '';
@@ -70,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     defaultOpt.textContent = district ? '-- Select Upazila --' : '-- Select District First --';
     upazilaSelect.appendChild(defaultOpt);
 
-    if (district && typeof BD_LOCATIONS !== 'undefined' && BD_LOCATIONS[district]) {
+    if (district && BD_LOCATIONS[district]) {
       BD_LOCATIONS[district].forEach(upa => {
         const opt = document.createElement('option');
         opt.value = upa;
@@ -82,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (match) {
           upazilaSelect.value = match;
         } else {
-          // If imported JSON has an unlisted Upazila name, add it so it doesn't get lost
           const customOpt = document.createElement('option');
           customOpt.value = selectedUpazila;
           customOpt.textContent = selectedUpazila;
@@ -96,7 +158,6 @@ document.addEventListener('DOMContentLoaded', () => {
   presDistSelect.addEventListener('change', () => updateUpazilas(presDistSelect.value, presUpaSelect));
   permDistSelect.addEventListener('change', () => updateUpazilas(permDistSelect.value, permUpaSelect));
 
-  // Same as Present Address Checkbox
   document.getElementById('sameAddressCheck').addEventListener('change', (e) => {
     if (e.target.checked) {
       document.getElementById('f_permanent_careof').value = document.getElementById('f_present_careof').value;
@@ -108,7 +169,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Dual Storage Sync (localStorage + browser/chrome.storage.local)
   async function readProfilesFromStorage() {
     let loaded = [];
     try {
@@ -123,22 +183,15 @@ document.addEventListener('DOMContentLoaded', () => {
           loaded = res.teletalk_profiles;
         }
       }
-    } catch (e) {
-      console.warn('Extension storage read fallback:', e);
-    }
+    } catch (e) {}
 
     if (loaded.length === 0) {
       try {
         const localBackup = localStorage.getItem('teletalk_profiles_backup');
-        if (localBackup) {
-          loaded = JSON.parse(localBackup);
-        }
-      } catch (e) {
-        console.warn('localStorage parse error:', e);
-      }
+        if (localBackup) loaded = JSON.parse(localBackup);
+      } catch (e) {}
     }
 
-    // Ensure every profile has a valid string ID
     profiles = loaded.map((p, idx) => ({
       ...p,
       id: p.id ? String(p.id) : `${Date.now()}_${idx}`
@@ -159,7 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderList(searchInput.value);
       if (callback) callback();
     } catch (err) {
-      console.error('Save Error:', err);
       setStatus('Error saving profile: ' + err.message, 'error');
     }
   }
@@ -255,16 +307,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Strictly clean blank form for new users (only neutral dropdown defaults)
   function resetForm() {
     document.getElementById('edit_id').value = '';
     formModeText.textContent = 'Add New Candidate Profile';
     saveBtnText.textContent = 'Save Profile';
-    document.querySelectorAll('#formView input[type="text"], #formView input[type="email"], #formView input[type="date"]').forEach(el => el.value = '');
+
+    // Clear all text, email, date inputs completely
+    document.querySelectorAll('#formView input[type="text"], #formView input[type="email"], #formView input[type="date"]').forEach(el => {
+      el.value = '';
+    });
     document.getElementById('sameAddressCheck').checked = false;
+
+    // Reset all selects cleanly
+    document.getElementById('f_gender').value = 'Male';
+    document.getElementById('f_religion').value = 'Islam';
+    document.getElementById('f_marital_status').value = 'Single';
+    document.getElementById('f_nid').value = 'Yes';
+    document.getElementById('f_breg').value = 'No';
+    document.getElementById('f_passport').value = 'No';
+    document.getElementById('f_quota').value = 'Not Applicable';
+    document.getElementById('f_dep_status').value = 'Not Applicable';
+
     presDistSelect.value = '';
     updateUpazilas('', presUpaSelect);
     permDistSelect.value = '';
     updateUpazilas('', permUpaSelect);
+
+    document.getElementById('f_ssc_exam').value = 'S.S.C';
+    document.getElementById('f_ssc_board').value = '';
+    document.getElementById('f_ssc_result_type').value = 'GPA(out of 5)';
+    document.getElementById('f_ssc_group').value = '';
+
+    document.getElementById('f_hsc_exam').value = '';
+    document.getElementById('f_hsc_board').value = '';
+    document.getElementById('f_hsc_result_type').value = 'GPA(out of 5)';
+    document.getElementById('f_hsc_group').value = '';
+
+    document.getElementById('f_gra_exam').value = '';
+    document.getElementById('f_gra_duration').value = '';
+    document.getElementById('f_gra_result_type').value = 'CGPA(out of 4)';
   }
 
   function setSelectCaseInsensitive(selectEl, val) {
@@ -319,12 +401,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    if (p.present_district && typeof BD_LOCATIONS !== 'undefined') {
+    if (p.present_district) {
       const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.present_district).toLowerCase());
       presDistSelect.value = distMatch || p.present_district;
       updateUpazilas(presDistSelect.value, presUpaSelect, p.present_upazila);
     }
-    if (p.permanent_district && typeof BD_LOCATIONS !== 'undefined') {
+    if (p.permanent_district) {
       const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.permanent_district).toLowerCase());
       permDistSelect.value = distMatch || p.permanent_district;
       updateUpazilas(permDistSelect.value, permUpaSelect, p.permanent_upazila);
@@ -363,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resetForm();
     listView.style.display = 'none';
     formView.style.display = 'block';
-    setStatus('Fill candidate details and click Save Profile');
+    setStatus('Enter candidate details and click Save Profile');
   });
 
   document.getElementById('cancelAddBtn').addEventListener('click', () => {
@@ -516,7 +598,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   searchInput.addEventListener('input', (e) => renderList(e.target.value));
 
-  // Boot sequence
   async function initApp() {
     initDistricts();
     await readProfilesFromStorage();
@@ -527,7 +608,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resetForm();
       listView.style.display = 'none';
       formView.style.display = 'block';
-      setStatus('Fill candidate details and click Save Profile');
+      setStatus('Enter candidate details and click Save Profile');
     } else if (params.get('import') === '1') {
       setStatus('Click "Import JSON" button above to choose your .json files');
     } else if (params.has('edit')) {
