@@ -15,7 +15,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let profiles = [];
 
-  // Helper to create FontAwesome-style SVG icons safely without innerHTML
+  // Cross-browser Storage API (Firefox native browser.storage + Chrome/Brave chrome.storage)
+  const storageAPI = (typeof browser !== 'undefined' && browser.storage && browser.storage.local)
+    ? browser.storage.local
+    : (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null);
+
+  function setStatus(msg, type = '') {
+    statusDiv.textContent = msg;
+    statusDiv.className = 'status ' + type;
+  }
+
+  // Safe SVG Icon Builder (CSP & Mozilla AMO compliant)
   function createFaIcon(pathD) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'fa');
@@ -33,14 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
     trash: 'M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z'
   };
 
-  function setStatus(msg, type = '') {
-    statusDiv.textContent = msg;
-    statusDiv.className = 'status ' + type;
-  }
-
+  // Populate 64 Districts
   function initDistricts() {
+    if (typeof BD_LOCATIONS === 'undefined') return;
     const districts = Object.keys(BD_LOCATIONS).sort();
     [presDistSelect, permDistSelect].forEach(sel => {
+      sel.textContent = '';
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = '-- Select District --';
+      sel.appendChild(def);
+
       districts.forEach(dist => {
         const opt = document.createElement('option');
         opt.value = dist;
@@ -57,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     defaultOpt.textContent = district ? '-- Select Upazila --' : '-- Select District First --';
     upazilaSelect.appendChild(defaultOpt);
 
-    if (district && BD_LOCATIONS[district]) {
+    if (district && typeof BD_LOCATIONS !== 'undefined' && BD_LOCATIONS[district]) {
       BD_LOCATIONS[district].forEach(upa => {
         const opt = document.createElement('option');
         opt.value = upa;
@@ -66,7 +79,16 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       if (selectedUpazila) {
         const match = BD_LOCATIONS[district].find(u => u.toLowerCase() === selectedUpazila.toLowerCase());
-        upazilaSelect.value = match || selectedUpazila;
+        if (match) {
+          upazilaSelect.value = match;
+        } else {
+          // If imported JSON has an unlisted Upazila name, add it so it doesn't get lost
+          const customOpt = document.createElement('option');
+          customOpt.value = selectedUpazila;
+          customOpt.textContent = selectedUpazila;
+          upazilaSelect.appendChild(customOpt);
+          upazilaSelect.value = selectedUpazila;
+        }
       }
     }
   }
@@ -74,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
   presDistSelect.addEventListener('change', () => updateUpazilas(presDistSelect.value, presUpaSelect));
   permDistSelect.addEventListener('change', () => updateUpazilas(permDistSelect.value, permUpaSelect));
 
+  // Same as Present Address Checkbox
   document.getElementById('sameAddressCheck').addEventListener('change', (e) => {
     if (e.target.checked) {
       document.getElementById('f_permanent_careof').value = document.getElementById('f_present_careof').value;
@@ -85,11 +108,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  function saveProfilesToStorage(callback) {
-    chrome.storage.local.set({ teletalk_profiles: profiles }, () => {
-      renderList();
+  // Dual Storage Sync (localStorage + browser/chrome.storage.local)
+  async function readProfilesFromStorage() {
+    let loaded = [];
+    try {
+      if (storageAPI) {
+        const res = await new Promise((resolve) => {
+          const maybePromise = storageAPI.get(['teletalk_profiles'], (data) => resolve(data));
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise.then(resolve).catch(() => resolve({}));
+          }
+        });
+        if (res && Array.isArray(res.teletalk_profiles) && res.teletalk_profiles.length > 0) {
+          loaded = res.teletalk_profiles;
+        }
+      }
+    } catch (e) {
+      console.warn('Extension storage read fallback:', e);
+    }
+
+    if (loaded.length === 0) {
+      try {
+        const localBackup = localStorage.getItem('teletalk_profiles_backup');
+        if (localBackup) {
+          loaded = JSON.parse(localBackup);
+        }
+      } catch (e) {
+        console.warn('localStorage parse error:', e);
+      }
+    }
+
+    // Ensure every profile has a valid string ID
+    profiles = loaded.map((p, idx) => ({
+      ...p,
+      id: p.id ? String(p.id) : `${Date.now()}_${idx}`
+    }));
+  }
+
+  async function saveProfilesToStorage(callback) {
+    try {
+      localStorage.setItem('teletalk_profiles_backup', JSON.stringify(profiles));
+      if (storageAPI) {
+        await new Promise((resolve) => {
+          const maybePromise = storageAPI.set({ teletalk_profiles: profiles }, () => resolve());
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise.then(resolve).catch(() => resolve());
+          }
+        });
+      }
+      renderList(searchInput.value);
       if (callback) callback();
-    });
+    } catch (err) {
+      console.error('Save Error:', err);
+      setStatus('Error saving profile: ' + err.message, 'error');
+    }
   }
 
   function renderList(filter = '') {
@@ -148,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
       delBtn.title = 'Delete Profile';
       delBtn.appendChild(createFaIcon(ICONS.trash));
       delBtn.addEventListener('click', () => {
-        profiles = profiles.filter(p => p.id !== profile.id);
+        profiles = profiles.filter(p => String(p.id) !== String(profile.id));
         saveProfilesToStorage(() => setStatus(`Deleted ${profile.name}`, 'error'));
       });
 
@@ -163,19 +235,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function triggerAutoFill(profileData) {
     try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const tabsAPI = (typeof browser !== 'undefined' && browser.tabs) ? browser.tabs : chrome.tabs;
+      const scriptingAPI = (typeof browser !== 'undefined' && browser.scripting) ? browser.scripting : chrome.scripting;
+
+      const tabs = await tabsAPI.query({ active: true, currentWindow: true });
+      const tab = tabs && tabs[0];
       if (!tab || !tab.url || !tab.url.includes('teletalk.com.bd')) {
         setStatus('Open a Teletalk application page first!', 'error');
         return;
       }
-      await chrome.scripting.executeScript({
+      await scriptingAPI.executeScript({
         target: { tabId: tab.id },
         files: ['content.js']
       });
-      chrome.tabs.sendMessage(tab.id, { action: 'FILL_FORM', data: profileData });
+      await tabsAPI.sendMessage(tab.id, { action: 'FILL_FORM', data: profileData });
       setStatus(`✓ Filled form for ${profileData.name}`, 'success');
     } catch (err) {
-      setStatus('Failed to inject script on this page.', 'error');
+      setStatus('Failed to inject script. Refresh the Teletalk page and try again.', 'error');
     }
   }
 
@@ -191,40 +267,65 @@ document.addEventListener('DOMContentLoaded', () => {
     updateUpazilas('', permUpaSelect);
   }
 
-  function openFormForEdit(p) {
-    if (window.innerWidth < 450) {
-      chrome.tabs.create({ url: chrome.runtime.getURL(`popup.html?edit=${encodeURIComponent(p.id)}`) });
-      window.close();
-      return;
+  function setSelectCaseInsensitive(selectEl, val) {
+    if (!selectEl || val === undefined || val === null) return;
+    const strVal = String(val).trim();
+    const match = Array.from(selectEl.options).find(
+      opt => opt.value.toLowerCase() === strVal.toLowerCase() || opt.text.toLowerCase() === strVal.toLowerCase()
+    );
+    if (match) {
+      selectEl.value = match.value;
+    } else if (strVal !== '') {
+      const opt = document.createElement('option');
+      opt.value = strVal;
+      opt.textContent = strVal;
+      selectEl.appendChild(opt);
+      selectEl.value = strVal;
     }
+  }
+
+  function populateFormForEdit(p) {
     resetForm();
-    document.getElementById('edit_id').value = p.id;
+    document.getElementById('edit_id').value = String(p.id);
     formModeText.textContent = `Edit Profile: ${p.name}`;
     saveBtnText.textContent = 'Update Profile';
 
-    const fields = [
+    const textFields = [
       'name', 'name_bn', 'father', 'father_bn', 'mother', 'mother_bn', 'dob',
-      'gender', 'religion', 'marital_status', 'spouse_name',
-      'nid', 'nid_no', 'breg', 'breg_no', 'passport', 'passport_no',
-      'mobile', 'email', 'quota', 'quota_details', 'dep_status',
+      'spouse_name', 'nid_no', 'breg_no', 'passport_no',
+      'mobile', 'email', 'quota_details',
       'present_careof', 'present_village', 'present_post', 'present_postcode',
       'permanent_careof', 'permanent_village', 'permanent_post', 'permanent_postcode',
-      'ssc_exam', 'ssc_board', 'ssc_roll', 'ssc_result_type', 'ssc_result', 'ssc_group', 'ssc_year',
-      'hsc_exam', 'hsc_board', 'hsc_roll', 'hsc_result_type', 'hsc_result', 'hsc_group', 'hsc_year',
-      'gra_exam', 'gra_institute', 'gra_subject', 'gra_duration', 'gra_result_type', 'gra_result', 'gra_year'
+      'ssc_roll', 'ssc_result', 'ssc_year',
+      'hsc_roll', 'hsc_result', 'hsc_year',
+      'gra_institute', 'gra_subject', 'gra_result', 'gra_year'
     ];
-    fields.forEach(key => {
+    textFields.forEach(key => {
       const el = document.getElementById('f_' + key);
-      if (el && p[key] !== undefined) el.value = p[key];
+      if (el && p[key] !== undefined && p[key] !== null) el.value = p[key];
     });
 
-    if (p.present_district) {
-      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === p.present_district.toLowerCase());
+    const selectFields = [
+      'gender', 'religion', 'marital_status', 'nid', 'breg', 'passport',
+      'quota', 'dep_status',
+      'ssc_exam', 'ssc_board', 'ssc_result_type', 'ssc_group',
+      'hsc_exam', 'hsc_board', 'hsc_result_type', 'hsc_group',
+      'gra_exam', 'gra_duration', 'gra_result_type'
+    ];
+    selectFields.forEach(key => {
+      const el = document.getElementById('f_' + key);
+      if (el && p[key] !== undefined && p[key] !== null) {
+        setSelectCaseInsensitive(el, p[key]);
+      }
+    });
+
+    if (p.present_district && typeof BD_LOCATIONS !== 'undefined') {
+      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.present_district).toLowerCase());
       presDistSelect.value = distMatch || p.present_district;
       updateUpazilas(presDistSelect.value, presUpaSelect, p.present_upazila);
     }
-    if (p.permanent_district) {
-      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === p.permanent_district.toLowerCase());
+    if (p.permanent_district && typeof BD_LOCATIONS !== 'undefined') {
+      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.permanent_district).toLowerCase());
       permDistSelect.value = distMatch || p.permanent_district;
       updateUpazilas(permDistSelect.value, permUpaSelect, p.permanent_upazila);
     }
@@ -234,10 +335,29 @@ document.addEventListener('DOMContentLoaded', () => {
     setStatus(`Editing profile: ${p.name}`);
   }
 
+  function isSmallPopup() {
+    const params = new URLSearchParams(window.location.search);
+    return !params.has('tab') && window.innerWidth < 500;
+  }
+
+  function openInFullTab(queryStr) {
+    const runtimeAPI = (typeof browser !== 'undefined' && browser.runtime) ? browser.runtime : chrome.runtime;
+    const tabsAPI = (typeof browser !== 'undefined' && browser.tabs) ? browser.tabs : chrome.tabs;
+    tabsAPI.create({ url: runtimeAPI.getURL(`popup.html?tab=1&${queryStr}`) });
+    window.close();
+  }
+
+  function openFormForEdit(p) {
+    if (isSmallPopup()) {
+      openInFullTab(`edit=${encodeURIComponent(String(p.id))}`);
+      return;
+    }
+    populateFormForEdit(p);
+  }
+
   document.getElementById('openAddBtn').addEventListener('click', () => {
-    if (window.innerWidth < 450) {
-      chrome.tabs.create({ url: chrome.runtime.getURL('popup.html?add=1') });
-      window.close();
+    if (isSmallPopup()) {
+      openInFullTab('add=1');
       return;
     }
     resetForm();
@@ -261,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const editId = document.getElementById('edit_id').value;
     const profileObj = {
-      id: editId || Date.now().toString(),
+      id: editId ? String(editId) : String(Date.now()),
       name: name,
       name_bn: document.getElementById('f_name_bn').value.trim(),
       father: document.getElementById('f_father').value.trim(),
@@ -320,8 +440,12 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     if (editId) {
-      const idx = profiles.findIndex(p => p.id === editId);
-      if (idx !== -1) profiles[idx] = profileObj;
+      const idx = profiles.findIndex(p => String(p.id) === String(editId));
+      if (idx !== -1) {
+        profiles[idx] = profileObj;
+      } else {
+        profiles.push(profileObj);
+      }
     } else {
       profiles.push(profileObj);
     }
@@ -334,9 +458,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('importBtn').addEventListener('click', () => {
-    if (window.innerWidth < 450) {
-      chrome.tabs.create({ url: chrome.runtime.getURL('popup.html?import=1') });
-      window.close();
+    if (isSmallPopup()) {
+      openInFullTab('import=1');
       return;
     }
     fileInput.click();
@@ -347,24 +470,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!files.length) return;
 
     let importedCount = 0;
-    files.forEach((file, idx) => {
+    let processed = 0;
+
+    files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
           const parsed = JSON.parse(event.target.result);
           const items = Array.isArray(parsed) ? parsed : [parsed];
           items.forEach(item => {
-            if (item.name) {
-              item.id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
+            if (item && item.name) {
+              item.id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
               profiles.push(item);
               importedCount++;
             }
           });
-          if (idx === files.length - 1) {
-            saveProfilesToStorage(() => setStatus(`✓ Imported ${importedCount} profile(s)`, 'success'));
-          }
         } catch (err) {
           setStatus(`Invalid JSON in ${file.name}`, 'error');
+        } finally {
+          processed++;
+          if (processed === files.length && importedCount > 0) {
+            saveProfilesToStorage(() => setStatus(`✓ Imported ${importedCount} profile(s)`, 'success'));
+          }
         }
       };
       reader.readAsText(file);
@@ -389,9 +516,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   searchInput.addEventListener('input', (e) => renderList(e.target.value));
 
-  initDistricts();
-  chrome.storage.local.get(['teletalk_profiles'], (res) => {
-    profiles = res.teletalk_profiles || [];
+  // Boot sequence
+  async function initApp() {
+    initDistricts();
+    await readProfilesFromStorage();
     renderList();
 
     const params = new URLSearchParams(window.location.search);
@@ -401,10 +529,17 @@ document.addEventListener('DOMContentLoaded', () => {
       formView.style.display = 'block';
       setStatus('Fill candidate details and click Save Profile');
     } else if (params.get('import') === '1') {
-      setStatus('Click "Import JSON" above to select your .json files');
-    } else if (params.get('edit')) {
-      const target = profiles.find(p => p.id === params.get('edit'));
-      if (target) openFormForEdit(target);
+      setStatus('Click "Import JSON" button above to choose your .json files');
+    } else if (params.has('edit')) {
+      const editTargetId = params.get('edit');
+      const target = profiles.find(p => String(p.id) === String(editTargetId));
+      if (target) {
+        populateFormForEdit(target);
+      } else {
+        setStatus('Profile not found for editing.', 'error');
+      }
     }
-  });
+  }
+
+  initApp();
 });
