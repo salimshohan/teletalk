@@ -2,110 +2,129 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <title>Teletalk Jobs AutoFill</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      width: 340px;
+      min-width: 350px;
+      max-width: 820px;
+      margin: 0 auto;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background: #f0f4f8;
       color: #1e293b;
       padding: 12px;
     }
+
+    /* Built-in Offline FontAwesome-style Icon System */
+    .fa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      vertical-align: -2px;
+      margin-right: 4px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .icon-only .fa { margin-right: 0; }
+
     .header {
       background: linear-gradient(135deg, #0f766e, #115e59);
       color: #fff;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: 8px;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
     }
-    .header h3 { font-size: 15px; font-weight: 600; }
-    .header p { font-size: 10.5px; color: #ccfbf1; }
-    .toolbar {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
+    .header h3 { font-size: 16px; font-weight: 600; display: flex; align-items: center; }
+    .header h3 .fa { width: 17px; height: 17px; margin-right: 7px; }
+    .header p { font-size: 11px; color: #ccfbf1; margin-top: 2px; }
+
+    .toolbar { display: flex; gap: 6px; margin-bottom: 10px; }
     .btn-sm {
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      font-weight: 600;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: 0.2s;
+      flex: 1; padding: 7px 10px; font-size: 12px; font-weight: 600;
+      border: none; border-radius: 5px; cursor: pointer; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-add { background: #0d9488; color: #fff; }
     .btn-add:hover { background: #0f766e; }
     .btn-import { background: #e2e8f0; color: #0f172a; }
     .btn-import:hover { background: #cbd5e1; }
+
+    .search-wrap { position: relative; margin-bottom: 8px; }
+    .search-wrap .fa {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: #64748b; pointer-events: none;
+    }
     .search-box {
-      width: 100%;
-      padding: 7px 10px;
-      margin-bottom: 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12px;
-      outline: none;
+      width: 100%; padding: 8px 10px 8px 30px;
+      border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; outline: none;
+      background: #fff;
     }
     .search-box:focus { border-color: #0d9488; }
-    #candidateList {
-      max-height: 240px;
-      overflow-y: auto;
-    }
+
+    #candidateList { max-height: 360px; overflow-y: auto; }
     .card {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-left: 4px solid #0d9488;
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #0d9488;
+      border-radius: 6px; padding: 9px 11px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .card-info { flex: 1; cursor: pointer; }
-    .card-name { font-size: 13px; font-weight: 600; color: #0f172a; }
-    .card-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .card-info { flex: 1; }
+    .card-name { font-size: 13px; font-weight: 600; color: #0f172a; display: flex; align-items: center; }
+    .card-name .fa { color: #0d9488; }
+    .card-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
     .card-actions { display: flex; gap: 5px; }
+
     .fill-btn {
-      background: #ccfbf1;
-      color: #0f766e;
-      border: none;
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
+      background: #ccfbf1; color: #0f766e; border: none; padding: 5px 9px;
+      border-radius: 4px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center;
     }
     .fill-btn:hover { background: #0d9488; color: #fff; }
+    .edit-btn {
+      background: #e0f2fe; color: #0369a1; border: none; padding: 5px 8px;
+      border-radius: 4px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center;
+    }
+    .edit-btn:hover { background: #0284c7; color: #fff; }
     .del-btn {
-      background: #fee2e2;
-      color: #991b1b;
-      border: none;
-      padding: 4px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      cursor: pointer;
+      background: #fee2e2; color: #991b1b; border: none; padding: 5px 8px;
+      border-radius: 4px; font-size: 11.5px; cursor: pointer;
+      display: inline-flex; align-items: center;
     }
     .del-btn:hover { background: #dc2626; color: #fff; }
-    
-    /* Add Profile Form View */
-    #formView { display: none; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
-    .form-grid { max-height: 280px; overflow-y: auto; padding-right: 4px; }
-    .form-group { margin-bottom: 7px; }
+
+    /* Form View */
+    #formView { display: none; background: #fff; padding: 14px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .form-header-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .form-header-bar h4 { font-size: 14px; color: #0f766e; display: flex; align-items: center; }
+    .section-title {
+      font-size: 12.5px; font-weight: 700; color: #0f766e; background: #f0fdfa;
+      padding: 6px 8px; border-left: 3px solid #0d9488; margin: 12px 0 8px;
+      display: flex; align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .form-group { margin-bottom: 4px; }
     .form-group label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 2px; }
     .form-group input, .form-group select {
-      width: 100%; padding: 5px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px;
+      width: 100%; padding: 6px 8px; font-size: 12px; border: 1px solid #cbd5e1;
+      border-radius: 4px; background: #fff;
     }
-    .section-title {
-      font-size: 11.5px; font-weight: 700; color: #0f766e; margin: 8px 0 4px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px;
-    }
+    .form-group input:focus, .form-group select:focus { border-color: #0d9488; outline: none; }
+    .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0f766e; margin: 6px 0; cursor: pointer; }
+
     .status {
-      font-size: 11px; color: #475569; text-align: center; margin-top: 8px; padding: 5px; background: #e2e8f0; border-radius: 5px;
+      font-size: 11.5px; color: #475569; text-align: center; margin-top: 8px;
+      padding: 6px; background: #e2e8f0; border-radius: 5px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
     }
     .status.success { background: #dcfce7; color: #166534; }
     .status.error { background: #fee2e2; color: #991b1b; }
@@ -114,76 +133,325 @@
 <body>
   <div class="header">
     <div>
-      <h3>Teletalk Jobs AutoFill</h3>
-      <p>Local Browser Profile Manager</p>
+      <h3>
+        <svg class="fa" viewBox="0 0 384 512"><path d="M192 0c-41.8 0-77.4 26.7-90.5 64H64C28.7 64 0 92.7 0 128V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V128c0-35.3-28.7-64-64-64H282.5C269.4 26.7 233.8 0 192 0zm0 64a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM112 192H272c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg>
+        Teletalk Jobs AutoFill
+      </h3>
+      <p>Complete Bangladesh Govt. Job Form Manager</p>
     </div>
   </div>
 
   <!-- Main List View -->
   <div id="listView">
     <div class="toolbar">
-      <button id="openAddBtn" class="btn-sm btn-add">+ Add Profile</button>
-      <button id="importBtn" class="btn-sm btn-import">Import JSON</button>
-      <button id="exportBtn" class="btn-sm btn-import">Export All</button>
+      <button id="openAddBtn" class="btn-sm btn-add">
+        <svg class="fa" viewBox="0 0 640 512"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304h91.4C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7H29.7C13.3 512 0 498.7 0 482.3zM504 312V248H440c-13.3 0-24-10.7-24-24s10.7-24 24-24h64V136c0-13.3 10.7-24 24-24s24 10.7 24 24v64h64c13.3 0 24 10.7 24 24s-10.7 24-24 24H552v64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></svg>
+        Add Profile
+      </button>
+      <button id="importBtn" class="btn-sm btn-import">
+        <svg class="fa" viewBox="0 0 512 512"><path d="M288 109.3V352c0 17.7-14.3 32-32 32s-32-14.3-32-32V109.3l-73.4 73.4c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l128-128c12.5-12.5 32.8-12.5 45.3 0l128 128c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L288 109.3zM64 352H192c0 35.3 28.7 64 64 64s64-28.7 64-64H448c35.3 0 64 28.7 64 64v32c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V416c0-35.3 28.7-64 64-64z"/></svg>
+        Import JSON
+      </button>
+      <button id="exportBtn" class="btn-sm btn-import">
+        <svg class="fa" viewBox="0 0 512 512"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64z"/></svg>
+        Export
+      </button>
       <input type="file" id="fileInput" accept=".json" multiple style="display:none;">
     </div>
-    <input type="text" id="searchInput" class="search-box" placeholder="Search saved profiles...">
+
+    <div class="search-wrap">
+      <svg class="fa" viewBox="0 0 512 512"><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>
+      <input type="text" id="searchInput" class="search-box" placeholder="Search saved profiles by name or mobile...">
+    </div>
+
     <div id="candidateList"></div>
   </div>
 
-  <!-- Add New Profile View -->
+  <!-- Full Teletalk Add / Edit Form View -->
   <div id="formView">
-    <div class="form-grid">
-      <div class="section-title">Basic Information</div>
-      <div class="form-group"><label>Applicant Name (English)*</label><input type="text" id="f_name" placeholder="MD. SALIM HOSEN SHOHAN"></div>
-      <div class="form-group"><label>Applicant Name (Bangla)</label><input type="text" id="f_name_bn" placeholder="মোঃ সেলিম হোসেন সোহান"></div>
-      <div class="form-group"><label>Father's Name*</label><input type="text" id="f_father"></div>
-      <div class="form-group"><label>Father's Name (Bangla)</label><input type="text" id="f_father_bn"></div>
-      <div class="form-group"><label>Mother's Name*</label><input type="text" id="f_mother"></div>
-      <div class="form-group"><label>Mother's Name (Bangla)</label><input type="text" id="f_mother_bn"></div>
-      <div class="form-group"><label>Date of Birth (YYYY-MM-DD)*</label><input type="text" id="f_dob" placeholder="2005-08-15"></div>
-      <div class="form-group"><label>Gender</label>
-        <select id="f_gender"><option value="Male">Male</option><option value="Female">Female</option></select>
+    <div class="form-header-bar">
+      <h4 id="formModeTitle">
+        <svg class="fa" viewBox="0 0 512 512"><path d="M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160V416c0 53 43 96 96 96H352c53 0 96-43 96-96V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96z"/></svg>
+        <span id="formModeText">Add New Candidate Profile</span>
+      </h4>
+    </div>
+
+    <input type="hidden" id="edit_id">
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 448 512"><path d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z"/></svg>
+      1. Basic Information
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Applicant's Name (English)*</label><input type="text" id="f_name" placeholder="MD. SALIM HOSEN SHOHAN"></div>
+      <div class="form-group"><label>আবেদনকারীর নাম (বাংলায়)</label><input type="text" id="f_name_bn" placeholder="মোঃ সেলিম হোসেন সোহান"></div>
+      <div class="form-group"><label>Father's Name (English)*</label><input type="text" id="f_father"></div>
+      <div class="form-group"><label>পিতার নাম (বাংলায়)</label><input type="text" id="f_father_bn"></div>
+      <div class="form-group"><label>Mother's Name (English)*</label><input type="text" id="f_mother"></div>
+      <div class="form-group"><label>মাতার নাম (বাংলায়)</label><input type="text" id="f_mother_bn"></div>
+      <div class="form-group"><label>Date of Birth*</label><input type="date" id="f_dob"></div>
+      <div class="form-group"><label>Gender*</label>
+        <select id="f_gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select>
       </div>
-      <div class="form-group"><label>Religion</label>
-        <select id="f_religion"><option value="Islam">Islam</option><option value="Hinduism">Hinduism</option><option value="Christianity">Christianity</option><option value="Buddhism">Buddhism</option></select>
+      <div class="form-group"><label>Religion*</label>
+        <select id="f_religion">
+          <option value="Islam">Islam</option>
+          <option value="Hinduism">Hinduism</option>
+          <option value="Christianity">Christianity</option>
+          <option value="Buddhism">Buddhism</option>
+          <option value="Other">Other</option>
+        </select>
       </div>
-      <div class="form-group"><label>NID Number (Leave empty if None)</label><input type="text" id="f_nid_no"></div>
-      <div class="form-group"><label>Birth Reg Number (Leave empty if None)</label><input type="text" id="f_breg_no"></div>
+      <div class="form-group"><label>Marital Status*</label>
+        <select id="f_marital_status"><option value="Single">Single</option><option value="Married">Married</option></select>
+      </div>
+      <div class="form-group"><label>Spouse Name (If Married)</label><input type="text" id="f_spouse_name"></div>
+    </div>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 576 512"><path d="M0 96l576 0c0-35.3-28.7-64-64-64H64C28.7 32 0 60.7 0 96zm0 32V416c0 35.3 28.7 64 64 64H512c35.3 0 64-28.7 64-64V128H0zM64 405.3c0-29.5 23.9-53.3 53.3-53.3H234.7c29.5 0 53.3 23.9 53.3 53.3c0 5.9-4.8 10.7-10.7 10.7H74.7c-5.9 0-10.7-4.8-10.7-10.7zM176 192a64 64 0 1 1 0 128 64 64 0 1 1 0-128zm176 16c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16H496c8.8 0 16 7.2 16 16s-7.2 16-16 16H368c-8.8 0-16-7.2-16-16z"/></svg>
+      2. Identity, Contact & Quota
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>National ID (NID)</label>
+        <select id="f_nid"><option value="Yes">Yes</option><option value="No">No</option></select>
+      </div>
+      <div class="form-group"><label>NID Number</label><input type="text" id="f_nid_no"></div>
+      <div class="form-group"><label>Birth Registration</label>
+        <select id="f_breg"><option value="Yes">Yes</option><option value="No">No</option></select>
+      </div>
+      <div class="form-group"><label>Birth Reg Number</label><input type="text" id="f_breg_no"></div>
+      <div class="form-group"><label>Passport ID</label>
+        <select id="f_passport"><option value="No">No</option><option value="Yes">Yes</option></select>
+      </div>
+      <div class="form-group"><label>Passport Number</label><input type="text" id="f_passport_no"></div>
       <div class="form-group"><label>Mobile Number*</label><input type="text" id="f_mobile" placeholder="01XXXXXXXXX"></div>
       <div class="form-group"><label>Email*</label><input type="email" id="f_email"></div>
-
-      <div class="section-title">Address (Present & Permanent Same)</div>
-      <div class="form-group"><label>Care Of</label><input type="text" id="f_careof"></div>
-      <div class="form-group"><label>Village / Road / House</label><input type="text" id="f_village"></div>
-      <div class="form-group"><label>District</label><input type="text" id="f_district" placeholder="e.g. Rajshahi"></div>
-      <div class="form-group"><label>Upazila / P.S.</label><input type="text" id="f_upazila" placeholder="e.g. Matihar"></div>
-      <div class="form-group"><label>Post Office</label><input type="text" id="f_post"></div>
-      <div class="form-group"><label>Post Code</label><input type="text" id="f_postcode"></div>
-
-      <div class="section-title">SSC / Equivalent</div>
-      <div class="form-group"><label>Exam</label><input type="text" id="f_ssc_exam" value="S.S.C"></div>
-      <div class="form-group"><label>Board</label><input type="text" id="f_ssc_board" placeholder="Rajshahi / Dinajpur / Madrasah"></div>
-      <div class="form-group"><label>Roll</label><input type="text" id="f_ssc_roll"></div>
-      <div class="form-group"><label>Result (GPA out of 5)</label><input type="text" id="f_ssc_result" placeholder="5.00"></div>
-      <div class="form-group"><label>Group</label><input type="text" id="f_ssc_group" placeholder="Science / Humanities / Business Studies"></div>
-      <div class="form-group"><label>Passing Year</label><input type="text" id="f_ssc_year" placeholder="2022"></div>
-
-      <div class="section-title">HSC / Equivalent (Optional)</div>
-      <div class="form-group"><label>Exam</label><input type="text" id="f_hsc_exam" placeholder="H.S.C / Alim"></div>
-      <div class="form-group"><label>Board</label><input type="text" id="f_hsc_board"></div>
-      <div class="form-group"><label>Roll</label><input type="text" id="f_hsc_roll"></div>
-      <div class="form-group"><label>Result (GPA out of 5)</label><input type="text" id="f_hsc_result"></div>
-      <div class="form-group"><label>Group</label><input type="text" id="f_hsc_group"></div>
-      <div class="form-group"><label>Passing Year</label><input type="text" id="f_hsc_year"></div>
+      <div class="form-group"><label>Quota</label>
+        <select id="f_quota">
+          <option value="Not Applicable">Not Applicable</option>
+          <option value="Freedom Fighter">Child of Freedom Fighter</option>
+          <option value="Grand Child of Freedom Fighter">Grand Child of Freedom Fighter</option>
+          <option value="Physically Handicapped">Physically Handicapped</option>
+          <option value="Orphan">Orphan</option>
+          <option value="Ethnic Minority">Ethnic Minority</option>
+          <option value="Ansar-VDP">Ansar-VDP</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Quota Details (If Applicable)</label><input type="text" id="f_quota_details"></div>
+      <div class="form-group"><label>Departmental Status</label>
+        <select id="f_dep_status">
+          <option value="Not Applicable">Not Applicable</option>
+          <option value="Govt. Employee">Govt. Employee</option>
+          <option value="Semi Govt. Employee">Semi Govt. Employee</option>
+          <option value="Autonomous">Autonomous</option>
+          <option value="Departmental Candidate">Departmental Candidate</option>
+        </select>
+      </div>
     </div>
-    <div class="toolbar" style="margin-top:8px;">
-      <button id="saveProfileBtn" class="btn-sm btn-add">Save Profile</button>
-      <button id="cancelAddBtn" class="btn-sm btn-import">Cancel</button>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 384 512"><path d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></svg>
+      3. Present Address (বর্তমান ঠিকানা)
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Care Of*</label><input type="text" id="f_present_careof"></div>
+      <div class="form-group"><label>Village / Road / House / Flat*</label><input type="text" id="f_present_village"></div>
+      <div class="form-group"><label>District*</label>
+        <select id="f_present_district"><option value="">-- Select District --</option></select>
+      </div>
+      <div class="form-group"><label>Upazila / P.S.*</label>
+        <select id="f_present_upazila"><option value="">-- Select District First --</option></select>
+      </div>
+      <div class="form-group"><label>Post Office*</label><input type="text" id="f_present_post"></div>
+      <div class="form-group"><label>Post Code*</label><input type="text" id="f_present_postcode"></div>
+    </div>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 576 512"><path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c0 2.7-.2 5.4-.5 8.1V472c0 22.1-17.9 40-40 40H456c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1H416 392c-22.1 0-40-17.9-40-40V448 384c0-17.7-14.3-32-32-32H256c-17.7 0-32 14.3-32 32v64 24c0 22.1-17.9 40-40 40H160 128.1c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2H104c-22.1 0-40-17.9-40-40V360c0-.9 0-1.9 .1-2.8V287.6H32c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z"/></svg>
+      4. Permanent Address (স্থায়ী ঠিকানা)
+    </div>
+    <label class="checkbox-row"><input type="checkbox" id="sameAddressCheck"> Same as Present Address</label>
+    <div class="grid-2">
+      <div class="form-group"><label>Care Of*</label><input type="text" id="f_permanent_careof"></div>
+      <div class="form-group"><label>Village / Road / House / Flat*</label><input type="text" id="f_permanent_village"></div>
+      <div class="form-group"><label>District*</label>
+        <select id="f_permanent_district"><option value="">-- Select District --</option></select>
+      </div>
+      <div class="form-group"><label>Upazila / P.S.*</label>
+        <select id="f_permanent_upazila"><option value="">-- Select District First --</option></select>
+      </div>
+      <div class="form-group"><label>Post Office*</label><input type="text" id="f_permanent_post"></div>
+      <div class="form-group"><label>Post Code*</label><input type="text" id="f_permanent_postcode"></div>
+    </div>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 640 512"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9v28.1c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5V291.9c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z"/></svg>
+      5. SSC / Equivalent Level*
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Examination</label>
+        <select id="f_ssc_exam">
+          <option value="S.S.C">S.S.C</option>
+          <option value="Dakhil">Dakhil</option>
+          <option value="S.S.C Vocational">S.S.C Vocational</option>
+          <option value="O Level/Equivalent">O Level/Equivalent</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Board</label>
+        <select id="f_ssc_board">
+          <option value="">-- Select Board --</option>
+          <option value="Dhaka">Dhaka</option>
+          <option value="Cumilla">Cumilla</option>
+          <option value="Rajshahi">Rajshahi</option>
+          <option value="Jashore">Jashore</option>
+          <option value="Chattogram">Chattogram</option>
+          <option value="Barishal">Barishal</option>
+          <option value="Sylhet">Sylhet</option>
+          <option value="Dinajpur">Dinajpur</option>
+          <option value="Mymensingh">Mymensingh</option>
+          <option value="Madrasah">Madrasah</option>
+          <option value="Technical">Technical</option>
+          <option value="DIBS(Dhaka)">DIBS(Dhaka)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Roll No</label><input type="text" id="f_ssc_roll"></div>
+      <div class="form-group"><label>Result Type</label>
+        <select id="f_ssc_result_type">
+          <option value="GPA(out of 5)">GPA(out of 5)</option>
+          <option value="1st Division">1st Division</option>
+          <option value="2nd Division">2nd Division</option>
+          <option value="3rd Division">3rd Division</option>
+        </select>
+      </div>
+      <div class="form-group"><label>GPA / Result</label><input type="text" id="f_ssc_result" placeholder="5.00"></div>
+      <div class="form-group"><label>Group / Subject</label>
+        <select id="f_ssc_group">
+          <option value="">-- Select Group --</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Business Studies">Business Studies</option>
+          <option value="General">General</option>
+          <option value="Agriculture">Agriculture</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Passing Year</label><input type="text" id="f_ssc_year" placeholder="2022"></div>
+    </div>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 640 512"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9v28.1c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5V291.9c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z"/></svg>
+      6. HSC / Equivalent Level (Optional)
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Examination</label>
+        <select id="f_hsc_exam">
+          <option value="">-- Not Applicable --</option>
+          <option value="H.S.C">H.S.C</option>
+          <option value="Alim">Alim</option>
+          <option value="Business Management">Business Management</option>
+          <option value="Diploma-in-Engineering">Diploma-in-Engineering</option>
+          <option value="A Level/Equivalent">A Level/Equivalent</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Board</label>
+        <select id="f_hsc_board">
+          <option value="">-- Select Board --</option>
+          <option value="Dhaka">Dhaka</option>
+          <option value="Cumilla">Cumilla</option>
+          <option value="Rajshahi">Rajshahi</option>
+          <option value="Jashore">Jashore</option>
+          <option value="Chattogram">Chattogram</option>
+          <option value="Barishal">Barishal</option>
+          <option value="Sylhet">Sylhet</option>
+          <option value="Dinajpur">Dinajpur</option>
+          <option value="Mymensingh">Mymensingh</option>
+          <option value="Madrasah">Madrasah</option>
+          <option value="Technical">Technical</option>
+          <option value="DIBS(Dhaka)">DIBS(Dhaka)</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Roll No</label><input type="text" id="f_hsc_roll"></div>
+      <div class="form-group"><label>Result Type</label>
+        <select id="f_hsc_result_type">
+          <option value="GPA(out of 5)">GPA(out of 5)</option>
+          <option value="1st Division">1st Division</option>
+          <option value="2nd Division">2nd Division</option>
+          <option value="3rd Division">3rd Division</option>
+        </select>
+      </div>
+      <div class="form-group"><label>GPA / Result</label><input type="text" id="f_hsc_result" placeholder="5.00"></div>
+      <div class="form-group"><label>Group / Subject</label>
+        <select id="f_hsc_group">
+          <option value="">-- Select Group --</option>
+          <option value="Science">Science</option>
+          <option value="Humanities">Humanities</option>
+          <option value="Business Studies">Business Studies</option>
+          <option value="General">General</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Passing Year</label><input type="text" id="f_hsc_year" placeholder="2024"></div>
+    </div>
+
+    <div class="section-title">
+      <svg class="fa" viewBox="0 0 640 512"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9v28.1c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5V291.9c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z"/></svg>
+      7. Graduation / Equivalent Level (Optional)
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Examination</label>
+        <select id="f_gra_exam">
+          <option value="">-- Not Applicable --</option>
+          <option value="B.Sc Engineering">B.Sc Engineering</option>
+          <option value="B.Sc in Agricultural Science">B.Sc in Agricultural Science</option>
+          <option value="M.B.B.S./B.D.S">M.B.B.S./B.D.S</option>
+          <option value="Honors">Honors</option>
+          <option value="Pass Course">Pass Course</option>
+          <option value="Fazil">Fazil</option>
+          <option value="B.B.A">B.B.A</option>
+          <option value="Graduation Equivalent">Graduation Equivalent</option>
+        </select>
+      </div>
+      <div class="form-group"><label>University / Institute</label><input type="text" id="f_gra_institute" placeholder="University of Rajshahi"></div>
+      <div class="form-group"><label>Subject / Degree</label><input type="text" id="f_gra_subject"></div>
+      <div class="form-group"><label>Course Duration</label>
+        <select id="f_gra_duration">
+          <option value="">-- Select --</option>
+          <option value="04 Years">04 Years</option>
+          <option value="03 Years">03 Years</option>
+          <option value="05 Years">05 Years</option>
+          <option value="02 Years">02 Years</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Result Type</label>
+        <select id="f_gra_result_type">
+          <option value="CGPA(out of 4)">CGPA(out of 4)</option>
+          <option value="CGPA(out of 5)">CGPA(out of 5)</option>
+          <option value="1st Class">1st Class</option>
+          <option value="2nd Class">2nd Class</option>
+          <option value="3rd Class">3rd Class</option>
+        </select>
+      </div>
+      <div class="form-group"><label>CGPA / Result</label><input type="text" id="f_gra_result"></div>
+      <div class="form-group"><label>Passing Year</label><input type="text" id="f_gra_year"></div>
+    </div>
+
+    <div class="toolbar" style="margin-top:12px;">
+      <button id="saveProfileBtn" class="btn-sm btn-add">
+        <svg class="fa" viewBox="0 0 448 512"><path d="M64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V173.3c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32H64zm0 96c0-17.7 14.3-32 32-32H288c17.7 0 32 14.3 32 32v64c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V128zM224 288a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></svg>
+        <span id="saveBtnText">Save Profile</span>
+      </button>
+      <button id="cancelAddBtn" class="btn-sm btn-import">
+        <svg class="fa" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg>
+        Cancel
+      </button>
     </div>
   </div>
 
   <div id="status" class="status">Ready</div>
+  <script src="bd_locations.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
