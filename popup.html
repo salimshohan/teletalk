@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      padding: 12px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f766e, #115e59);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h3 { font-size: 15px; font-weight: 600; }
+    .header p { font-size: 10.5px; color: #ccfbf1; }
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .btn-sm {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-add { background: #0d9488; color: #fff; }
+    .btn-add:hover { background: #0f766e; }
+    .btn-import { background: #e2e8f0; color: #0f172a; }
+    .btn-import:hover { background: #cbd5e1; }
+    .search-box {
+      width: 100%;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: #0d9488; }
+    #candidateList {
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #0d9488;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-info { flex: 1; cursor: pointer; }
+    .card-name { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .card-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+    .card-actions { display: flex; gap: 5px; }
+    .fill-btn {
+      background: #ccfbf1;
+      color: #0f766e;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fill-btn:hover { background: #0d9488; color: #fff; }
+    .del-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      padding: 4px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .del-btn:hover { background: #dc2626; color: #fff; }
+    
+    /* Add Profile Form View */
+    #formView { display: none; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .form-grid { max-height: 280px; overflow-y: auto; padding-right: 4px; }
+    .form-group { margin-bottom: 7px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 600; color: #475569; margin-bottom: 2px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 5px 7px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 4px;
+    }
+    .section-title {
+      font-size: 11.5px; font-weight: 700; color: #0f766e; margin: 8px 0 4px; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px;
+    }
+    .status {
+      font-size: 11px; color: #475569; text-align: center; margin-top: 8px; padding: 5px; background: #e2e8f0; border-radius: 5px;
+    }
+    .status.success { background: #dcfce7; color: #166534; }
+    .status.error { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h3>Teletalk Jobs AutoFill</h3>
+      <p>Local Browser Profile Manager</p>
+    </div>
+  </div>
+
+  <!-- Main List View -->
+  <div id="listView">
+    <div class="toolbar">
+      <button id="openAddBtn" class="btn-sm btn-add">+ Add Profile</button>
+      <button id="importBtn" class="btn-sm btn-import">Import JSON</button>
+      <button id="exportBtn" class="btn-sm btn-import">Export All</button>
+      <input type="file" id="fileInput" accept=".json" multiple style="display:none;">
+    </div>
+    <input type="text" id="searchInput" class="search-box" placeholder="Search saved profiles...">
+    <div id="candidateList"></div>
+  </div>
+
+  <!-- Add New Profile View -->
+  <div id="formView">
+    <div class="form-grid">
+      <div class="section-title">Basic Information</div>
+      <div class="form-group"><label>Applicant Name (English)*</label><input type="text" id="f_name" placeholder="MD. SALIM HOSEN SHOHAN"></div>
+      <div class="form-group"><label>Applicant Name (Bangla)</label><input type="text" id="f_name_bn" placeholder="মোঃ সেলিম হোসেন সোহান"></div>
+      <div class="form-group"><label>Father's Name*</label><input type="text" id="f_father"></div>
+      <div class="form-group"><label>Father's Name (Bangla)</label><input type="text" id="f_father_bn"></div>
+      <div class="form-group"><label>Mother's Name*</label><input type="text" id="f_mother"></div>
+      <div class="form-group"><label>Mother's Name (Bangla)</label><input type="text" id="f_mother_bn"></div>
+      <div class="form-group"><label>Date of Birth (YYYY-MM-DD)*</label><input type="text" id="f_dob" placeholder="2005-08-15"></div>
+      <div class="form-group"><label>Gender</label>
+        <select id="f_gender"><option value="Male">Male</option><option value="Female">Female</option></select>
+      </div>
+      <div class="form-group"><label>Religion</label>
+        <select id="f_religion"><option value="Islam">Islam</option><option value="Hinduism">Hinduism</option><option value="Christianity">Christianity</option><option value="Buddhism">Buddhism</option></select>
+      </div>
+      <div class="form-group"><label>NID Number (Leave empty if None)</label><input type="text" id="f_nid_no"></div>
+      <div class="form-group"><label>Birth Reg Number (Leave empty if None)</label><input type="text" id="f_breg_no"></div>
+      <div class="form-group"><label>Mobile Number*</label><input type="text" id="f_mobile" placeholder="01XXXXXXXXX"></div>
+      <div class="form-group"><label>Email*</label><input type="email" id="f_email"></div>
+
+      <div class="section-title">Address (Present & Permanent Same)</div>
+      <div class="form-group"><label>Care Of</label><input type="text" id="f_careof"></div>
+      <div class="form-group"><label>Village / Road / House</label><input type="text" id="f_village"></div>
+      <div class="form-group"><label>District</label><input type="text" id="f_district" placeholder="e.g. Rajshahi"></div>
+      <div class="form-group"><label>Upazila / P.S.</label><input type="text" id="f_upazila" placeholder="e.g. Matihar"></div>
+      <div class="form-group"><label>Post Office</label><input type="text" id="f_post"></div>
+      <div class="form-group"><label>Post Code</label><input type="text" id="f_postcode"></div>
+
+      <div class="section-title">SSC / Equivalent</div>
+      <div class="form-group"><label>Exam</label><input type="text" id="f_ssc_exam" value="S.S.C"></div>
+      <div class="form-group"><label>Board</label><input type="text" id="f_ssc_board" placeholder="Rajshahi / Dinajpur / Madrasah"></div>
+      <div class="form-group"><label>Roll</label><input type="text" id="f_ssc_roll"></div>
+      <div class="form-group"><label>Result (GPA out of 5)</label><input type="text" id="f_ssc_result" placeholder="5.00"></div>
+      <div class="form-group"><label>Group</label><input type="text" id="f_ssc_group" placeholder="Science / Humanities / Business Studies"></div>
+      <div class="form-group"><label>Passing Year</label><input type="text" id="f_ssc_year" placeholder="2022"></div>
+
+      <div class="section-title">HSC / Equivalent (Optional)</div>
+      <div class="form-group"><label>Exam</label><input type="text" id="f_hsc_exam" placeholder="H.S.C / Alim"></div>
+      <div class="form-group"><label>Board</label><input type="text" id="f_hsc_board"></div>
+      <div class="form-group"><label>Roll</label><input type="text" id="f_hsc_roll"></div>
+      <div class="form-group"><label>Result (GPA out of 5)</label><input type="text" id="f_hsc_result"></div>
+      <div class="form-group"><label>Group</label><input type="text" id="f_hsc_group"></div>
+      <div class="form-group"><label>Passing Year</label><input type="text" id="f_hsc_year"></div>
+    </div>
+    <div class="toolbar" style="margin-top:8px;">
+      <button id="saveProfileBtn" class="btn-sm btn-add">Save Profile</button>
+      <button id="cancelAddBtn" class="btn-sm btn-import">Cancel</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">Ready</div>
+  <script src="popup.js"></script>
+</body>
+</html>
