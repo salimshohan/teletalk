@@ -1,626 +1,1386 @@
-const BD_LOCATIONS = {
-  "Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],
-  "Bandarban": ["Alikadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"],
-  "Barguna": ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
-  "Barishal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
-  "Bhola": ["Bhola Sadar", "Burhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
-  "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dhupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatala"],
-  "Brahmanbaria": ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
-  "Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
-  "Chapainawabganj": ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
-  "Chattogram": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda", "Chattogram Sadar"],
-  "Chuadanga": ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
-  "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhia"],
-  "Cumilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohorgonj", "Muradnagar", "Nangalkot", "Titas"],
-  "Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar", "Tejgaon", "Mirpur", "Dhanmondi", "Gulshan", "Uttara", "Mohammadpur", "Motijheel", "Pallabi", "Ramna", "Sabujbagh", "Demra", "Kotwali", "Lalbagh", "Sutrapur", "Cantonment", "Badda", "Kafrul", "Kamrangirchar", "Khilgaon", "Khilkhet", "Shyampur", "Turag", "Uttar Khan", "Dakkhin Khan", "Paltan", "New Market", "Shahbagh", "Hazaribagh", "Jatrabari", "Kadamtali", "Kalabagan", "Sher-e-Bangla Nagar", "Adabor", "Bimanbandar", "Darus Salam", "Gendaria", "Mugda", "Rampura", "Rupnagar", "Shah Ali", "Vatara", "Wari"],
-  "Dinajpur": ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
-  "Faridpur": ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
-  "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
-  "Gaibandha": ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],
-  "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur", "Tongi"],
-  "Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
-  "Habiganj": ["Ajmiriganj", "Bahubal", "Baniyachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shaistaganj"],
-  "Jamalpur": ["Baksiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
-  "Jashore": ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
-  "Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"],
-  "Jhenaidah": ["Harinakunda", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
-  "Joypurhat": ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"],
-  "Khagrachhari": ["Dighinala", "Guimara", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
-  "Khulna": ["Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada", "Khulna Sadar", "Sonadanga", "Khalishpur", "Daulatpur", "Khan Jahan Ali"],
-  "Kishoreganj": ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
-  "Kurigram": ["Bhurungamari", "Char Rajibpur", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],
-  "Kushtia": ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
-  "Lakshmipur": ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
-  "Lalmonirhat": ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
-  "Madaripur": ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
-  "Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
-  "Manikganj": ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shivalaya", "Singair"],
-  "Meherpur": ["Gangni", "Meherpur Sadar", "Mujibnagar"],
-  "Moulvibazar": ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"],
-  "Munshiganj": ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
-  "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tara Khanda", "Trishal"],
-  "Naogaon": ["Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mahadebpur", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
-  "Narail": ["Kalia", "Lohagara", "Narail Sadar"],
-  "Narayanganj": ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
-  "Narsingdi": ["Belabo", "Monohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
-  "Natore": ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
-  "Netrokona": ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],
-  "Nilphamari": ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
-  "Noakhali": ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
-  "Pabna": ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],
-  "Panchagarh": ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"],
-  "Patuakhali": ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],
-  "Pirojpur": ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad", "Pirojpur Sadar"],
-  "Rajbari": ["Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha", "Rajbari Sadar"],
-  "Rajshahi": ["Bagha", "Bagmara", "Boalia", "Charghat", "Durgapur", "Godagari", "Matihar", "Mohanpur", "Paba", "Puthia", "Rajpara", "Shah Makhdum", "Tanore"],
-  "Rangamati": ["Baghaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
-  "Rangpur": ["Badarganj", "Gangachhara", "Kaunia", "Mitha Pukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
-  "Satkhira": ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],
-  "Shariatpur": ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"],
-  "Sherpur": ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"],
-  "Sirajganj": ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],
-  "Sunamganj": ["Bishwamvarpur", "Chhatak", "Derai", "Dharmapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Sunamganj Sadar", "Tahirpur"],
-  "Sylhet": ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],
-  "Tangail": ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],
-  "Thakurgaon": ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"]
-};
+const api = typeof browser !== "undefined" ? browser : chrome;
+const isFirefox =
+  typeof browser !== "undefined" || /Firefox/i.test(navigator.userAgent);
 
-document.addEventListener('DOMContentLoaded', () => {
-  const listView = document.getElementById('listView');
-  const formView = document.getElementById('formView');
-  const candidateList = document.getElementById('candidateList');
-  const statusDiv = document.getElementById('status');
-  const searchInput = document.getElementById('searchInput');
-  const fileInput = document.getElementById('fileInput');
-  const formModeText = document.getElementById('formModeText');
-  const saveBtnText = document.getElementById('saveBtnText');
+// Apply full-tab wide layout when opened in a browser tab
+const urlParams = new URLSearchParams(window.location.search);
+const isFullTab =
+  urlParams.get("fulltab") === "1" || window.innerWidth > 520;
+const shouldPromptImport = urlParams.get("import") === "1";
 
-  const presDistSelect = document.getElementById('f_present_district');
-  const presUpaSelect = document.getElementById('f_present_upazila');
-  const permDistSelect = document.getElementById('f_permanent_district');
-  const permUpaSelect = document.getElementById('f_permanent_upazila');
+if (isFullTab) {
+  document.body.classList.add("full-tab");
+}
 
-  let profiles = [];
+const SUPPORT_EMAIL = "salimshohan@proton.me";
+const MAX_PINNED = 3;
+const MAX_RECENT = 2;
+const APP_VERSION =
+  api.runtime && typeof api.runtime.getManifest === "function"
+    ? api.runtime.getManifest().version
+    : "1.2.0";
 
-  const storageAPI = (typeof browser !== 'undefined' && browser.storage && browser.storage.local)
-    ? browser.storage.local
-    : (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null);
+let profiles = [];
+let currentPhotoBase64 = "";
+let currentSignBase64 = "";
 
-  function setStatus(msg, type = '') {
-    statusDiv.textContent = msg;
-    statusDiv.className = 'status ' + type;
+// Default User Avatar SVG DataURL (used when no photo is uploaded)
+const DEFAULT_AVATAR_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f1f5f9"/>
+          <stop offset="100%" stop-color="#dbeafe"/>
+        </linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#64748b"/>
+          <stop offset="100%" stop-color="#334155"/>
+        </linearGradient>
+        <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#94a3b8"/>
+          <stop offset="100%" stop-color="#64748b"/>
+        </linearGradient>
+      </defs>
+      <rect width="300" height="300" fill="url(#bg)"/>
+      <circle cx="150" cy="114" r="92" fill="#ffffff" opacity="0.45"/>
+      <path d="M52 300 C54 226, 94 186, 150 186 C206 186, 246 226, 248 300 Z" fill="url(#body)"/>
+      <path d="M120 186 L150 260 L180 186 Z" fill="#f8fafc"/>
+      <path d="M145 196 L155 196 L154 204 L146 204 Z" fill="#4f46e5"/>
+      <path d="M146 204 L154 204 L159 234 L150 248 L141 234 Z" fill="#4f46e5" opacity="0.92"/>
+      <rect x="135" y="150" width="30" height="42" rx="14" fill="url(#head)"/>
+      <circle cx="150" cy="114" r="46" fill="url(#head)"/>
+    </svg>`
+  );
+
+// Default Signature SVG DataURL (used when no signature is uploaded)
+const DEFAULT_SIGN_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80">
+      <rect width="300" height="80" fill="#f8fafc"/>
+      <path d="M52 46 C60 22, 72 18, 76 38 C79 50, 88 34, 96 32 C104 30, 108 44, 118 41 C128 38, 134 26, 142 38 C148 46, 158 43, 170 40 C184 37, 200 40, 214 39" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+      <line x1="36" y1="54" x2="264" y2="54" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <g transform="translate(226, 18)" fill="none" stroke="#4f46e5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7">
+        <path d="M16 4 L22 10 L9 23 L3 25 L5 19 Z"/>
+        <path d="M13 7 L19 13"/>
+      </g>
+      <text x="150" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="1.2">SIGNATURE</text>
+    </svg>`
+  );
+
+// Cropper state
+let cropMode = "photo"; // "photo" (300x300) or "sign" (300x80)
+let rawImg = new Image();
+let imgX = 0, imgY = 0, imgScale = 1;
+let isDragging = false, startX = 0, startY = 0;
+
+// Drag-reorder state
+let dragState = null;
+
+const $ = (id) => document.getElementById(id);
+
+function isSafeImageDataUrl(val) {
+  return typeof val === "string" && val.startsWith("data:image/");
+}
+
+function createDragHandleIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const dots = [
+    [9, 5], [15, 5],
+    [9, 12], [15, 12],
+    [9, 19], [15, 19]
+  ];
+  dots.forEach(([cx, cy]) => {
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", String(cx));
+    c.setAttribute("cy", String(cy));
+    c.setAttribute("r", "1.9");
+    svg.appendChild(c);
+  });
+  return svg;
+}
+
+function createTrashIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute(
+    "d",
+    "M9 3v1H4v2h1v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6h1V4h-5V3H9zm2 4h2v10h-2V7zm-4 0h2v10H7V7zm8 0h2v10h-2V7z"
+  );
+  svg.appendChild(path);
+  return svg;
+}
+
+function createPinIcon(isPinned) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", isPinned ? "currentColor" : "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  const line = document.createElementNS(ns, "path");
+  line.setAttribute("d", "M12 17v5");
+  const body = document.createElementNS(ns, "path");
+  body.setAttribute(
+    "d",
+    "M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"
+  );
+
+  svg.appendChild(line);
+  svg.appendChild(body);
+  return svg;
+}
+
+function resetDeleteButton(btn) {
+  btn.classList.remove("confirming");
+  btn.textContent = "";
+  btn.appendChild(createTrashIcon());
+}
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 2500);
+}
+
+// Dynamic version sync
+if ($("footerVersion")) $("footerVersion").textContent = `v${APP_VERSION}`;
+if ($("aboutVersion")) $("aboutVersion").textContent = `v${APP_VERSION}`;
+
+// Show Import JSON banner when redirected from Firefox popup
+if (shouldPromptImport) {
+  $("importBanner").classList.remove("hidden");
+  if (window.history && typeof window.history.replaceState === "function") {
+    window.history.replaceState({}, "", window.location.pathname + "?fulltab=1");
+  }
+}
+
+// How to Use & Developer Info Modal
+function switchInfoTab(tabName) {
+  const isGuide = tabName === "guide";
+  $("tabGuide").classList.toggle("hidden", !isGuide);
+  $("tabAbout").classList.toggle("hidden", isGuide);
+  document.querySelectorAll(".info-tab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+}
+
+function openInfoModal(tabName = "guide") {
+  switchInfoTab(tabName);
+  $("infoModal").classList.remove("hidden");
+}
+
+function closeInfoModal() {
+  $("infoModal").classList.add("hidden");
+}
+
+$("btnOpenInfo").addEventListener("click", () => openInfoModal("guide"));
+$("btnFooterAbout").addEventListener("click", () => openInfoModal("about"));
+$("btnCloseInfo").addEventListener("click", closeInfoModal);
+$("infoModal").addEventListener("click", (e) => {
+  if (e.target === $("infoModal")) closeInfoModal();
+});
+document.querySelectorAll(".info-tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchInfoTab(btn.dataset.tab));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("infoModal").classList.contains("hidden")) {
+    closeInfoModal();
+  }
+});
+
+$("btnCopySupportEmail").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(SUPPORT_EMAIL);
+    showToast("Support email copied!");
+  } catch (err) {
+    showToast("Could not copy email");
+  }
+});
+
+// Populate District, Upazila & Passing Year Dropdowns
+function initDropdowns() {
+  const districts = typeof BD_LOCATIONS !== "undefined" ? Object.keys(BD_LOCATIONS).sort() : [];
+
+  ["f_pres_dist", "f_perm_dist"].forEach((distId) => {
+    const sel = $(distId);
+    if (!sel) return;
+    districts.forEach((d) => {
+      const opt = document.createElement("option");
+      opt.value = d;
+      opt.textContent = d;
+      sel.appendChild(opt);
+    });
+  });
+
+  $("f_pres_dist").addEventListener("change", (e) => {
+    populateUpazila("f_pres_upazila", e.target.value);
+    autoSaveForm();
+  });
+
+  $("f_perm_dist").addEventListener("change", (e) => {
+    populateUpazila("f_perm_upazila", e.target.value);
+    autoSaveForm();
+  });
+
+  // Populate Passing Years (1990 to current year + 4)
+  const maxYear = new Date().getFullYear() + 4;
+  ["f_ssc_year", "f_hsc_year"].forEach((yrId) => {
+    const sel = $(yrId);
+    if (!sel) return;
+    for (let y = maxYear; y >= 1990; y--) {
+      const opt = document.createElement("option");
+      opt.value = String(y);
+      opt.textContent = String(y);
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function populateUpazila(upazilaSelectId, districtName, selectedUpazila = "") {
+  const sel = $(upazilaSelectId);
+  if (!sel) return;
+  sel.textContent = "";
+  const placeholderOpt = document.createElement("option");
+  placeholderOpt.value = "";
+  placeholderOpt.textContent = "Select Upazila";
+  sel.appendChild(placeholderOpt);
+
+  if (!districtName || typeof BD_LOCATIONS === "undefined") return;
+
+  const matchedDistrictKey = Object.keys(BD_LOCATIONS).find(
+    (k) => k.toLowerCase().trim() === districtName.toLowerCase().trim()
+  );
+
+  const upazilas = matchedDistrictKey ? BD_LOCATIONS[matchedDistrictKey] : [];
+  upazilas.forEach((u) => {
+    const opt = document.createElement("option");
+    opt.value = u;
+    opt.textContent = u;
+    sel.appendChild(opt);
+  });
+
+  if (selectedUpazila) {
+    const matchedOpt = Array.from(sel.options).find(
+      (o) => o.value.toLowerCase().trim() === selectedUpazila.toLowerCase().trim()
+    );
+    if (matchedOpt) {
+      sel.value = matchedOpt.value;
+    } else {
+      const customOpt = document.createElement("option");
+      customOpt.value = selectedUpazila;
+      customOpt.textContent = selectedUpazila;
+      sel.appendChild(customOpt);
+      sel.value = selectedUpazila;
+    }
+  }
+}
+
+// Convert old JSON schema fields to new schema seamlessly
+function normalizeProfile(raw) {
+  const p = { ...raw };
+
+  // NID & Birth Reg mapping
+  if (p.nid_no !== undefined) {
+    p.nid = p.nid_no;
+  } else if (p.nid === "Yes" || p.nid === "No") {
+    p.nid = "";
   }
 
-  function createFaIcon(pathD) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'fa');
-    svg.setAttribute('viewBox', '0 0 512 512');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', pathD);
-    svg.appendChild(path);
-    return svg;
+  if (p.breg_no !== undefined) {
+    p.breg = p.breg_no;
+  } else if (p.breg === "Yes" || p.breg === "No") {
+    p.breg = "";
   }
 
-  const ICONS = {
-    user: 'M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z',
-    bolt: 'M349.4 44.6c5.9-13.7 1.5-29.7-10.6-38.5s-28.6-8-39.9 1.8l-256 224c-10 8.8-13.6 22.9-8.9 35.3S50.7 288 64 288H175.5L98.6 467.4c-5.9 13.7-1.5 29.7 10.6 38.5s28.6 8 39.9-1.8l256-224c10-8.8 13.6-22.9 8.9-35.3s-16.6-20.7-30-20.7H272.5L349.4 44.6z',
-    edit: 'M471.6 21.7c-21.9-21.9-57.3-21.9-79.2 0L362.3 51.7l97.9 97.9 30.1-30.1c21.9-21.9 21.9-57.3 0-79.2L471.6 21.7zm-299.2 220c-6.1 6.1-10.8 13.6-13.5 21.9l-29.6 88.8c-2.9 8.6-.6 18.1 5.8 24.6s15.9 8.7 24.6 5.8l88.8-29.6c8.2-2.7 15.7-7.4 21.9-13.5L437.7 172.3 339.7 74.3 172.4 241.7zM96 64C43 64 0 107 0 160V416c0 53 43 96 96 96H352c53 0 96-43 96-96V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7-14.3 32-32 32H96c-17.7 0-32-14.3-32-32V160c0-17.7 14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H96z',
-    trash: 'M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z'
+  // Marital Status
+  if (!p.marital && p.marital_status) {
+    p.marital = p.marital_status;
+  }
+
+  // Quota ("Non Quota" -> "Not Applicable")
+  if (!p.quota || p.quota === "Non Quota") {
+    p.quota = "Not Applicable";
+  }
+
+  // Departmental Status & Passport defaults
+  if (!p.dep_status) p.dep_status = "Not Applicable";
+  if (!p.passport) p.passport = "No";
+
+  // Present Address
+  if (!p.pres_care && p.present_careof) p.pres_care = p.present_careof;
+  if (!p.pres_vill && p.present_village) p.pres_vill = p.present_village;
+  if (!p.pres_dist && p.present_district) p.pres_dist = p.present_district;
+  if (!p.pres_upazila && p.present_upazila) p.pres_upazila = p.present_upazila;
+  if (!p.pres_po && p.present_post) p.pres_po = p.present_post;
+  if (!p.pres_pc && p.present_postcode) p.pres_pc = p.present_postcode;
+
+  // Permanent Address
+  if (!p.perm_care && p.permanent_careof) p.perm_care = p.permanent_careof;
+  if (!p.perm_vill && p.permanent_village) p.perm_vill = p.permanent_village;
+  if (!p.perm_dist && p.permanent_district) p.perm_dist = p.permanent_district;
+  if (!p.perm_upazila && p.permanent_upazila) p.perm_upazila = p.permanent_upazila;
+  if (!p.perm_po && p.permanent_post) p.perm_po = p.permanent_post;
+  if (!p.perm_pc && p.permanent_postcode) p.perm_pc = p.permanent_postcode;
+
+  // SSC & HSC GPA + Result Type
+  if (!p.ssc_gpa && p.ssc_result) p.ssc_gpa = p.ssc_result;
+  if (!p.hsc_gpa && p.hsc_result) p.hsc_gpa = p.hsc_result;
+  if (!p.ssc_result_type) p.ssc_result_type = "GPA(out of 5)";
+  if (!p.hsc_result_type) p.hsc_result_type = "GPA(out of 5)";
+
+  // Pin & Recent metadata
+  p.pinned = Boolean(raw.pinned);
+  p.pinnedAt = typeof raw.pinnedAt === "number" ? raw.pinnedAt : 0;
+  p.lastUsedAt = typeof raw.lastUsedAt === "number" ? raw.lastUsedAt : 0;
+
+  if (!p.id) {
+    p.id = "cand_" + Math.random().toString(36).slice(2, 9);
+  }
+
+  return p;
+}
+
+// Check if profile has enough basic info + photo + sign to show CV button
+function isCvEligible(p) {
+  return Boolean(
+    p.name && p.name.trim() &&
+    p.mobile && p.mobile.trim() &&
+    (p.email || p.pres_dist) &&
+    p.ssc_exam && p.ssc_year &&
+    p.photoBase64 &&
+    p.signatureBase64
+  );
+}
+
+async function loadProfiles() {
+  const res = await api.storage.local.get("teletalk_profiles");
+  profiles = (res.teletalk_profiles || []).map(normalizeProfile);
+  renderList();
+}
+
+async function saveProfilesToStorage() {
+  await api.storage.local.set({ teletalk_profiles: profiles });
+}
+
+function buildSectionLabel(text) {
+  const label = document.createElement("div");
+  label.className = "list-section-label";
+  label.textContent = text;
+  return label;
+}
+
+function buildProfileCard(p, options = {}) {
+  const card = document.createElement("div");
+  card.className = options.isPinnedSection ? "profile-card is-pinned" : "profile-card";
+  card.dataset.id = p.id;
+  card.dataset.group = options.group || "all";
+
+  // Card top
+  const cardTop = document.createElement("div");
+  cardTop.className = "card-top";
+
+  const dragBtn = document.createElement("button");
+  dragBtn.type = "button";
+  dragBtn.className = options.canDrag ? "drag-handle" : "drag-handle disabled";
+  dragBtn.dataset.action = "drag";
+  dragBtn.title = options.canDrag ? "Drag to reorder" : "Reordering unavailable";
+  dragBtn.setAttribute("aria-label", dragBtn.title);
+  dragBtn.appendChild(createDragHandleIcon());
+
+  const avatar = document.createElement("img");
+  avatar.src = isSafeImageDataUrl(p.photoBase64) ? p.photoBase64 : DEFAULT_AVATAR_SVG;
+  avatar.className = "avatar-thumb";
+  avatar.alt = "Avatar";
+
+  const cardInfo = document.createElement("div");
+  cardInfo.className = "card-info";
+
+  const nameHeading = document.createElement("h3");
+  nameHeading.textContent = p.name || "Unnamed Candidate";
+
+  const subText = document.createElement("p");
+  subText.textContent = `📱 ${p.mobile || "N/A"} | SSC: ${p.ssc_roll || "N/A"}`;
+
+  const badgeRow = document.createElement("div");
+  badgeRow.className = "badge-row";
+
+  if (p.photoBase64) {
+    const photoBadge = document.createElement("span");
+    photoBadge.className = "badge";
+    photoBadge.textContent = "📷 Photo";
+    badgeRow.appendChild(photoBadge);
+  }
+  if (p.signatureBase64) {
+    const signBadge = document.createElement("span");
+    signBadge.className = "badge";
+    signBadge.textContent = "✍️ Sign";
+    badgeRow.appendChild(signBadge);
+  }
+  if (options.isRecentSection) {
+    const recentBadge = document.createElement("span");
+    recentBadge.className = "badge badge-recent";
+    recentBadge.textContent = "🕒 Recent";
+    badgeRow.appendChild(recentBadge);
+  }
+
+  cardInfo.appendChild(nameHeading);
+  cardInfo.appendChild(subText);
+  cardInfo.appendChild(badgeRow);
+
+  const isPinnedState = Boolean(p.pinned);
+  const pinBtn = document.createElement("button");
+  pinBtn.type = "button";
+  pinBtn.className = isPinnedState ? "btn-pin pinned" : "btn-pin";
+  pinBtn.dataset.action = "pin";
+  pinBtn.dataset.id = p.id;
+  pinBtn.title = isPinnedState ? "Unpin Candidate" : `Pin Candidate (Max ${MAX_PINNED})`;
+  pinBtn.setAttribute("aria-label", pinBtn.title);
+  pinBtn.setAttribute("aria-pressed", String(isPinnedState));
+  pinBtn.appendChild(createPinIcon(isPinnedState));
+
+  cardTop.appendChild(dragBtn);
+  cardTop.appendChild(avatar);
+  cardTop.appendChild(cardInfo);
+  cardTop.appendChild(pinBtn);
+
+  // Card actions
+  const cardActions = document.createElement("div");
+  cardActions.className = "card-actions";
+
+  const fillBtn = document.createElement("button");
+  fillBtn.type = "button";
+  fillBtn.className = "btn btn-fill";
+  fillBtn.dataset.action = "fill";
+  fillBtn.dataset.id = p.id;
+  fillBtn.textContent = "⚡ Auto-Fill";
+  cardActions.appendChild(fillBtn);
+
+  if (isCvEligible(p)) {
+    const cvBtn = document.createElement("button");
+    cvBtn.type = "button";
+    cvBtn.className = "btn btn-cv";
+    cvBtn.dataset.action = "cv";
+    cvBtn.dataset.id = p.id;
+    cvBtn.title = "Download Professional PDF CV";
+    cvBtn.textContent = "📄 CV";
+    cardActions.appendChild(cvBtn);
+  }
+
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "btn btn-edit";
+  editBtn.dataset.action = "edit";
+  editBtn.dataset.id = p.id;
+  editBtn.textContent = "✏️ Edit";
+  cardActions.appendChild(editBtn);
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "btn btn-del";
+  delBtn.dataset.action = "delete";
+  delBtn.dataset.id = p.id;
+  delBtn.title = "Delete Candidate";
+  delBtn.setAttribute("aria-label", "Delete Candidate");
+  delBtn.appendChild(createTrashIcon());
+  cardActions.appendChild(delBtn);
+
+  card.appendChild(cardTop);
+  card.appendChild(cardActions);
+  return card;
+}
+
+function renderList(filter = "") {
+  const container = $("profileList");
+  container.textContent = "";
+  const q = filter.toLowerCase().trim();
+
+  const filtered = profiles.filter((p) =>
+    (p.name || "").toLowerCase().includes(q) ||
+    (p.mobile || "").includes(q) ||
+    (p.ssc_roll || "").includes(q)
+  );
+
+  if (filtered.length === 0) {
+    const emptyWrap = document.createElement("div");
+    emptyWrap.style.textAlign = "center";
+    emptyWrap.style.color = "#64748b";
+    emptyWrap.style.fontSize = "12.5px";
+    emptyWrap.style.marginTop = "24px";
+
+    const msg = document.createElement("p");
+    msg.appendChild(document.createTextNode("No candidate profiles found. Click "));
+    const boldAdd = document.createElement("b");
+    boldAdd.textContent = "+ Add Candidate";
+    msg.appendChild(boldAdd);
+    msg.appendChild(document.createTextNode(" to create one."));
+
+    const guideBtn = document.createElement("button");
+    guideBtn.type = "button";
+    guideBtn.id = "btnEmptyGuide";
+    guideBtn.className = "link-btn";
+    guideBtn.style.marginTop = "8px";
+    guideBtn.textContent = "How to use this extension?";
+
+    emptyWrap.appendChild(msg);
+    emptyWrap.appendChild(guideBtn);
+    container.appendChild(emptyWrap);
+    return;
+  }
+
+  // Up to 3 pinned candidates first, then 2 most recently used non-pinned, then the rest
+  const pinnedCandidates = filtered
+    .filter((p) => p.pinned)
+    .sort((a, b) => (a.pinnedAt || 0) - (b.pinnedAt || 0))
+    .slice(0, MAX_PINNED);
+  const pinnedIds = new Set(pinnedCandidates.map((p) => p.id));
+
+  const recentCandidates = filtered
+    .filter((p) => !pinnedIds.has(p.id) && (p.lastUsedAt || 0) > 0)
+    .sort((a, b) => (b.lastUsedAt || 0) - (a.lastUsedAt || 0))
+    .slice(0, MAX_RECENT);
+  const recentIds = new Set(recentCandidates.map((p) => p.id));
+
+  const otherCandidates = filtered.filter(
+    (p) => !pinnedIds.has(p.id) && !recentIds.has(p.id)
+  );
+
+  const showSections = pinnedCandidates.length > 0 || recentCandidates.length > 0;
+  const allowDrag = q === "";
+
+  if (showSections && pinnedCandidates.length > 0) {
+    const labelText = q ? "📌 Pinned" : `📌 Pinned (${pinnedCandidates.length}/${MAX_PINNED})`;
+    container.appendChild(buildSectionLabel(labelText));
+  }
+  pinnedCandidates.forEach((p) => {
+    container.appendChild(
+      buildProfileCard(p, {
+        isPinnedSection: true,
+        group: "pinned",
+        canDrag: allowDrag && pinnedCandidates.length > 1
+      })
+    );
+  });
+
+  if (showSections && recentCandidates.length > 0) {
+    container.appendChild(buildSectionLabel("🕒 Recent"));
+  }
+  recentCandidates.forEach((p) => {
+    container.appendChild(
+      buildProfileCard(p, {
+        isRecentSection: true,
+        group: "recent",
+        canDrag: allowDrag && recentCandidates.length > 1
+      })
+    );
+  });
+
+  if (showSections && otherCandidates.length > 0) {
+    container.appendChild(buildSectionLabel("All Candidates"));
+  }
+  otherCandidates.forEach((p) => {
+    container.appendChild(
+      buildProfileCard(p, {
+        group: "all",
+        canDrag: allowDrag && otherCandidates.length > 1
+      })
+    );
+  });
+}
+
+// ==========================================
+// DRAG & DROP REORDERING (Mouse & Touch)
+// ==========================================
+function reorderIdArray(ids, draggedId, targetId, placeAfter) {
+  const next = ids.filter((id) => id !== draggedId);
+  const targetIdx = next.indexOf(targetId);
+  if (targetIdx === -1) return ids;
+  next.splice(placeAfter ? targetIdx + 1 : targetIdx, 0, draggedId);
+  return next;
+}
+
+async function applyCandidateReorder(group, draggedId, targetId, placeAfter) {
+  if (group === "pinned") {
+    const pinnedList = profiles
+      .filter((p) => p.pinned)
+      .sort((a, b) => (a.pinnedAt || 0) - (b.pinnedAt || 0))
+      .slice(0, MAX_PINNED);
+    const reorderedIds = reorderIdArray(
+      pinnedList.map((p) => p.id),
+      draggedId,
+      targetId,
+      placeAfter
+    );
+    const baseTime = Date.now() - 1000;
+    reorderedIds.forEach((id, idx) => {
+      const p = profiles.find((item) => item.id === id);
+      if (p) p.pinnedAt = baseTime + idx;
+    });
+  } else if (group === "recent") {
+    const pinnedIds = new Set(
+      profiles
+        .filter((p) => p.pinned)
+        .sort((a, b) => (a.pinnedAt || 0) - (b.pinnedAt || 0))
+        .slice(0, MAX_PINNED)
+        .map((p) => p.id)
+    );
+    const recentList = profiles
+      .filter((p) => !pinnedIds.has(p.id) && (p.lastUsedAt || 0) > 0)
+      .sort((a, b) => (b.lastUsedAt || 0) - (a.lastUsedAt || 0))
+      .slice(0, MAX_RECENT);
+
+    const descTimes = recentList.map((p) => p.lastUsedAt || Date.now());
+    for (let i = 1; i < descTimes.length; i++) {
+      if (descTimes[i] >= descTimes[i - 1]) {
+        descTimes[i] = descTimes[i - 1] - 1;
+      }
+    }
+
+    const reorderedIds = reorderIdArray(
+      recentList.map((p) => p.id),
+      draggedId,
+      targetId,
+      placeAfter
+    );
+    reorderedIds.forEach((id, idx) => {
+      const p = profiles.find((item) => item.id === id);
+      if (p) p.lastUsedAt = descTimes[idx];
+    });
+  } else {
+    const draggedIdx = profiles.findIndex((p) => p.id === draggedId);
+    if (draggedIdx === -1) return;
+    const [draggedItem] = profiles.splice(draggedIdx, 1);
+    const targetIdx = profiles.findIndex((p) => p.id === targetId);
+    if (targetIdx === -1) {
+      profiles.splice(draggedIdx, 0, draggedItem);
+      return;
+    }
+    profiles.splice(placeAfter ? targetIdx + 1 : targetIdx, 0, draggedItem);
+  }
+
+  await saveProfilesToStorage();
+  renderList($("searchInput").value);
+}
+
+function clearDropIndicators() {
+  document
+    .querySelectorAll(".profile-card.drop-before, .profile-card.drop-after")
+    .forEach((el) => {
+      el.classList.remove("drop-before", "drop-after");
+    });
+}
+
+function getDropTarget(group, draggedCard, clientY) {
+  const candidates = Array.from(
+    $("profileList").querySelectorAll(`.profile-card[data-group="${group}"]`)
+  ).filter((el) => el !== draggedCard);
+
+  if (candidates.length === 0) return null;
+
+  let closest = null;
+  let closestDist = Infinity;
+  let placeAfter = false;
+
+  for (const el of candidates) {
+    const rect = el.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    const dist = Math.abs(clientY - midY);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closest = el;
+      placeAfter = clientY > midY;
+    }
+  }
+
+  return closest
+    ? { element: closest, targetId: closest.dataset.id, placeAfter }
+    : null;
+}
+
+$("profileList").addEventListener("pointerdown", (e) => {
+  const handleBtn = e.target.closest(".drag-handle");
+  if (!handleBtn || handleBtn.classList.contains("disabled")) return;
+  if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+  if ($("searchInput").value.trim() !== "") return;
+
+  const card = handleBtn.closest(".profile-card");
+  if (!card) return;
+
+  const group = card.dataset.group;
+  const sameGroupCards = $("profileList").querySelectorAll(
+    `.profile-card[data-group="${group}"]`
+  );
+  if (sameGroupCards.length < 2) return;
+
+  e.preventDefault();
+  try {
+    handleBtn.setPointerCapture(e.pointerId);
+  } catch (_) {}
+
+  dragState = {
+    pointerId: e.pointerId,
+    handleBtn,
+    card,
+    draggedId: card.dataset.id,
+    group,
+    startY: e.clientY,
+    startScrollY: window.scrollY,
+    dropTarget: null
   };
 
-  function initDistricts() {
-    const districts = Object.keys(BD_LOCATIONS).sort();
-    [presDistSelect, permDistSelect].forEach(sel => {
-      sel.textContent = '';
-      const def = document.createElement('option');
-      def.value = '';
-      def.textContent = '-- Select District --';
-      sel.appendChild(def);
+  card.classList.add("is-dragging");
+  document.body.classList.add("is-reordering");
+});
 
-      districts.forEach(dist => {
-        const opt = document.createElement('option');
-        opt.value = dist;
-        opt.textContent = dist;
-        sel.appendChild(opt);
-      });
-    });
+document.addEventListener("pointermove", (e) => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  e.preventDefault();
+
+  const edge = 60;
+  if (e.clientY < edge) {
+    window.scrollBy(0, -8);
+  } else if (e.clientY > window.innerHeight - edge) {
+    window.scrollBy(0, 8);
   }
 
-  function updateUpazilas(district, upazilaSelect, selectedUpazila = '') {
-    upazilaSelect.textContent = '';
-    const defaultOpt = document.createElement('option');
-    defaultOpt.value = '';
-    defaultOpt.textContent = district ? '-- Select Upazila --' : '-- Select District First --';
-    upazilaSelect.appendChild(defaultOpt);
+  const dy = e.clientY - dragState.startY + (window.scrollY - dragState.startScrollY);
+  dragState.card.style.transform = `translateY(${dy}px) scale(1.015)`;
 
-    if (district && BD_LOCATIONS[district]) {
-      BD_LOCATIONS[district].forEach(upa => {
-        const opt = document.createElement('option');
-        opt.value = upa;
-        opt.textContent = upa;
-        upazilaSelect.appendChild(opt);
-      });
-      if (selectedUpazila) {
-        const match = BD_LOCATIONS[district].find(u => u.toLowerCase() === selectedUpazila.toLowerCase());
-        if (match) {
-          upazilaSelect.value = match;
-        } else {
-          const customOpt = document.createElement('option');
-          customOpt.value = selectedUpazila;
-          customOpt.textContent = selectedUpazila;
-          upazilaSelect.appendChild(customOpt);
-          upazilaSelect.value = selectedUpazila;
-        }
-      }
+  clearDropIndicators();
+  const target = getDropTarget(dragState.group, dragState.card, e.clientY);
+  dragState.dropTarget = target;
+  if (target) {
+    target.element.classList.add(target.placeAfter ? "drop-after" : "drop-before");
+  }
+});
+
+async function finishCardDrag(e, cancelled = false) {
+  if (!dragState || (e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+
+  const { card, handleBtn, draggedId, group, dropTarget, pointerId } = dragState;
+  dragState = null;
+
+  try {
+    if (handleBtn.hasPointerCapture && handleBtn.hasPointerCapture(pointerId)) {
+      handleBtn.releasePointerCapture(pointerId);
     }
+  } catch (_) {}
+
+  card.style.transform = "";
+  card.classList.remove("is-dragging");
+  document.body.classList.remove("is-reordering");
+  clearDropIndicators();
+
+  if (!cancelled && dropTarget && dropTarget.targetId && dropTarget.targetId !== draggedId) {
+    await applyCandidateReorder(group, draggedId, dropTarget.targetId, dropTarget.placeAfter);
+  }
+}
+
+document.addEventListener("pointerup", (e) => finishCardDrag(e, false));
+document.addEventListener("pointercancel", (e) => finishCardDrag(e, true));
+
+// List card button delegation
+let deleteConfirmTimer = null;
+
+$("profileList").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+
+  if (btn.id === "btnEmptyGuide") {
+    openInfoModal("guide");
+    return;
   }
 
-  presDistSelect.addEventListener('change', () => updateUpazilas(presDistSelect.value, presUpaSelect));
-  permDistSelect.addEventListener('change', () => updateUpazilas(permDistSelect.value, permUpaSelect));
+  const action = btn.dataset.action;
+  if (!action || action === "drag") return;
 
-  document.getElementById('sameAddressCheck').addEventListener('change', (e) => {
-    if (e.target.checked) {
-      document.getElementById('f_permanent_careof').value = document.getElementById('f_present_careof').value;
-      document.getElementById('f_permanent_village').value = document.getElementById('f_present_village').value;
-      permDistSelect.value = presDistSelect.value;
-      updateUpazilas(permDistSelect.value, permUpaSelect, presUpaSelect.value);
-      document.getElementById('f_permanent_post').value = document.getElementById('f_present_post').value;
-      document.getElementById('f_permanent_postcode').value = document.getElementById('f_present_postcode').value;
-    }
-  });
+  const id = btn.dataset.id;
+  const profile = profiles.find((p) => p.id === id);
+  if (!profile) return;
 
-  async function readProfilesFromStorage() {
-    let loaded = [];
-    try {
-      if (storageAPI) {
-        const res = await new Promise((resolve) => {
-          const maybePromise = storageAPI.get(['teletalk_profiles'], (data) => resolve(data));
-          if (maybePromise && typeof maybePromise.then === 'function') {
-            maybePromise.then(resolve).catch(() => resolve({}));
-          }
-        });
-        if (res && Array.isArray(res.teletalk_profiles) && res.teletalk_profiles.length > 0) {
-          loaded = res.teletalk_profiles;
-        }
-      }
-    } catch (e) {}
-
-    if (loaded.length === 0) {
-      try {
-        const localBackup = localStorage.getItem('teletalk_profiles_backup');
-        if (localBackup) loaded = JSON.parse(localBackup);
-      } catch (e) {}
-    }
-
-    profiles = loaded.map((p, idx) => ({
-      ...p,
-      id: p.id ? String(p.id) : `${Date.now()}_${idx}`
-    }));
-  }
-
-  async function saveProfilesToStorage(callback) {
-    try {
-      localStorage.setItem('teletalk_profiles_backup', JSON.stringify(profiles));
-      if (storageAPI) {
-        await new Promise((resolve) => {
-          const maybePromise = storageAPI.set({ teletalk_profiles: profiles }, () => resolve());
-          if (maybePromise && typeof maybePromise.then === 'function') {
-            maybePromise.then(resolve).catch(() => resolve());
-          }
-        });
-      }
-      renderList(searchInput.value);
-      if (callback) callback();
-    } catch (err) {
-      setStatus('Error saving profile: ' + err.message, 'error');
-    }
-  }
-
-  function renderList(filter = '') {
-    candidateList.textContent = '';
-    const q = filter.toLowerCase();
-    const filtered = profiles.filter(p =>
-      (p.name || '').toLowerCase().includes(q) || (p.mobile || '').includes(q)
-    );
-
-    if (filtered.length === 0) {
-      const empty = document.createElement('p');
-      empty.style.cssText = 'text-align:center;font-size:12px;color:#64748b;padding:18px 5px;';
-      empty.textContent = 'No profiles saved. Click "+ Add Profile" or "Import JSON".';
-      candidateList.appendChild(empty);
-      return;
-    }
-
-    filtered.forEach((profile) => {
-      const card = document.createElement('div');
-      card.className = 'card';
-
-      const info = document.createElement('div');
-      info.className = 'card-info';
-
-      const nameEl = document.createElement('div');
-      nameEl.className = 'card-name';
-      nameEl.appendChild(createFaIcon(ICONS.user));
-      nameEl.appendChild(document.createTextNode(profile.name));
-
-      const subEl = document.createElement('div');
-      subEl.className = 'card-sub';
-      subEl.textContent = `${profile.mobile || 'No Mobile'} • ${profile.present_district || 'No District'}`;
-
-      info.appendChild(nameEl);
-      info.appendChild(subEl);
-
-      const actions = document.createElement('div');
-      actions.className = 'card-actions';
-
-      const fillBtn = document.createElement('button');
-      fillBtn.className = 'fill-btn';
-      fillBtn.title = 'Auto-fill active Teletalk form';
-      fillBtn.appendChild(createFaIcon(ICONS.bolt));
-      fillBtn.appendChild(document.createTextNode('Fill'));
-      fillBtn.addEventListener('click', () => triggerAutoFill(profile));
-
-      const editBtn = document.createElement('button');
-      editBtn.className = 'edit-btn';
-      editBtn.title = 'Edit Profile';
-      editBtn.appendChild(createFaIcon(ICONS.edit));
-      editBtn.appendChild(document.createTextNode('Edit'));
-      editBtn.addEventListener('click', () => openFormForEdit(profile));
-
-      const delBtn = document.createElement('button');
-      delBtn.className = 'del-btn icon-only';
-      delBtn.title = 'Delete Profile';
-      delBtn.appendChild(createFaIcon(ICONS.trash));
-      delBtn.addEventListener('click', () => {
-        profiles = profiles.filter(p => String(p.id) !== String(profile.id));
-        saveProfilesToStorage(() => setStatus(`Deleted ${profile.name}`, 'error'));
-      });
-
-      actions.appendChild(fillBtn);
-      actions.appendChild(editBtn);
-      actions.appendChild(delBtn);
-      card.appendChild(info);
-      card.appendChild(actions);
-      candidateList.appendChild(card);
-    });
-  }
-
-  async function triggerAutoFill(profileData) {
-    try {
-      const tabsAPI = (typeof browser !== 'undefined' && browser.tabs) ? browser.tabs : chrome.tabs;
-      const scriptingAPI = (typeof browser !== 'undefined' && browser.scripting) ? browser.scripting : chrome.scripting;
-
-      const tabs = await tabsAPI.query({ active: true, currentWindow: true });
-      const tab = tabs && tabs[0];
-      if (!tab || !tab.url || !tab.url.includes('teletalk.com.bd')) {
-        setStatus('Open a Teletalk application page first!', 'error');
+  if (action === "pin") {
+    if (profile.pinned) {
+      profile.pinned = false;
+      profile.pinnedAt = 0;
+      await saveProfilesToStorage();
+      renderList($("searchInput").value);
+      showToast(`Unpinned "${profile.name || "Candidate"}"`);
+    } else {
+      const pinnedCount = profiles.filter((item) => item.pinned).length;
+      if (pinnedCount >= MAX_PINNED) {
+        showToast(`Maximum ${MAX_PINNED} candidates can be pinned!`);
         return;
       }
-      await scriptingAPI.executeScript({
-        target: { tabId: tab.id },
-        files: ['content.js']
+      profile.pinned = true;
+      profile.pinnedAt = Date.now();
+      await saveProfilesToStorage();
+      renderList($("searchInput").value);
+      showToast(`Pinned "${profile.name || "Candidate"}"`);
+    }
+  } else if (action === "fill") {
+    await triggerAutoFill(profile);
+  } else if (action === "cv") {
+    profile.lastUsedAt = Date.now();
+    await saveProfilesToStorage();
+    renderList($("searchInput").value);
+    await api.storage.local.set({ active_cv_profile: profile });
+    api.tabs.create({ url: api.runtime.getURL("cv.html") });
+  } else if (action === "edit") {
+    openForm(profile);
+  } else if (action === "delete") {
+    if (!btn.classList.contains("confirming")) {
+      document.querySelectorAll(".btn-del.confirming").forEach((b) => {
+        resetDeleteButton(b);
       });
-      await tabsAPI.sendMessage(tab.id, { action: 'FILL_FORM', data: profileData });
-      setStatus(`✓ Filled form for ${profileData.name}`, 'success');
-    } catch (err) {
-      setStatus('Failed to inject script. Refresh the Teletalk page and try again.', 'error');
+      clearTimeout(deleteConfirmTimer);
+
+      btn.classList.add("confirming");
+      btn.textContent = "Confirm?";
+      deleteConfirmTimer = setTimeout(() => {
+        if (btn) resetDeleteButton(btn);
+      }, 3000);
+    } else {
+      clearTimeout(deleteConfirmTimer);
+      profiles = profiles.filter((item) => item.id !== id);
+      await saveProfilesToStorage();
+      renderList($("searchInput").value);
+      showToast(`Deleted "${profile.name}"`);
     }
   }
+});
 
-  // Strictly clean blank form for new users (only neutral dropdown defaults)
-  function resetForm() {
-    document.getElementById('edit_id').value = '';
-    formModeText.textContent = 'Add New Candidate Profile';
-    saveBtnText.textContent = 'Save Profile';
-
-    // Clear all text, email, date inputs completely
-    document.querySelectorAll('#formView input[type="text"], #formView input[type="email"], #formView input[type="date"]').forEach(el => {
-      el.value = '';
+async function triggerAutoFill(profile) {
+  try {
+    const tabs = await api.tabs.query({ active: true, currentWindow: true });
+    if (!tabs || !tabs[0]) {
+      showToast("No active tab found");
+      return;
+    }
+    const activeTab = tabs[0];
+    const extBaseUrl = api.runtime.getURL("");
+    if (isFullTab || (activeTab.url && activeTab.url.startsWith(extBaseUrl))) {
+      showToast("Use the toolbar popup on a Teletalk tab to Auto-Fill");
+      return;
+    }
+    await api.scripting.executeScript({
+      target: { tabId: activeTab.id },
+      files: ["content.js"]
     });
-    document.getElementById('sameAddressCheck').checked = false;
-
-    // Reset all selects cleanly
-    document.getElementById('f_gender').value = 'Male';
-    document.getElementById('f_religion').value = 'Islam';
-    document.getElementById('f_marital_status').value = 'Single';
-    document.getElementById('f_nid').value = 'Yes';
-    document.getElementById('f_breg').value = 'No';
-    document.getElementById('f_passport').value = 'No';
-    document.getElementById('f_quota').value = 'Not Applicable';
-    document.getElementById('f_dep_status').value = 'Not Applicable';
-
-    presDistSelect.value = '';
-    updateUpazilas('', presUpaSelect);
-    permDistSelect.value = '';
-    updateUpazilas('', permUpaSelect);
-
-    document.getElementById('f_ssc_exam').value = 'S.S.C';
-    document.getElementById('f_ssc_board').value = '';
-    document.getElementById('f_ssc_result_type').value = 'GPA(out of 5)';
-    document.getElementById('f_ssc_group').value = '';
-
-    document.getElementById('f_hsc_exam').value = '';
-    document.getElementById('f_hsc_board').value = '';
-    document.getElementById('f_hsc_result_type').value = 'GPA(out of 5)';
-    document.getElementById('f_hsc_group').value = '';
-
-    document.getElementById('f_gra_exam').value = '';
-    document.getElementById('f_gra_duration').value = '';
-    document.getElementById('f_gra_result_type').value = 'CGPA(out of 4)';
-  }
-
-  function setSelectCaseInsensitive(selectEl, val) {
-    if (!selectEl || val === undefined || val === null) return;
-    const strVal = String(val).trim();
-    const match = Array.from(selectEl.options).find(
-      opt => opt.value.toLowerCase() === strVal.toLowerCase() || opt.text.toLowerCase() === strVal.toLowerCase()
+    await api.tabs.sendMessage(activeTab.id, {
+      action: "FILL_TELETALK_FORM",
+      profile: profile
+    });
+    profile.lastUsedAt = Date.now();
+    await saveProfilesToStorage();
+    renderList($("searchInput").value);
+    showToast("Form & Media Filled!");
+  } catch (err) {
+    console.error(err);
+    showToast(
+      isFullTab
+        ? "Use the toolbar popup on a Teletalk tab to Auto-Fill"
+        : "Open a Teletalk form page first!"
     );
-    if (match) {
-      selectEl.value = match.value;
-    } else if (strVal !== '') {
-      const opt = document.createElement('option');
-      opt.value = strVal;
-      opt.textContent = strVal;
-      selectEl.appendChild(opt);
-      selectEl.value = strVal;
-    }
   }
+}
 
-  function populateFormForEdit(p) {
-    resetForm();
-    document.getElementById('edit_id').value = String(p.id);
-    formModeText.textContent = `Edit Profile: ${p.name}`;
-    saveBtnText.textContent = 'Update Profile';
+// Form Handling & Auto-Save
+const FIELD_KEYS = [
+  "name", "name_bn", "father", "father_bn", "mother", "mother_bn",
+  "dob", "gender", "religion", "marital", "nid", "breg", "mobile", "email", "quota", "dep_status",
+  "pres_care", "pres_vill", "pres_dist", "pres_upazila", "pres_po", "pres_pc",
+  "perm_care", "perm_vill", "perm_dist", "perm_upazila", "perm_po", "perm_pc",
+  "ssc_exam", "ssc_board", "ssc_roll", "ssc_result_type", "ssc_gpa", "ssc_group", "ssc_year",
+  "hsc_exam", "hsc_board", "hsc_roll", "hsc_result_type", "hsc_gpa", "hsc_group", "hsc_year",
+  "objective"
+];
 
-    const textFields = [
-      'name', 'name_bn', 'father', 'father_bn', 'mother', 'mother_bn', 'dob',
-      'spouse_name', 'nid_no', 'breg_no', 'passport_no',
-      'mobile', 'email', 'quota_details',
-      'present_careof', 'present_village', 'present_post', 'present_postcode',
-      'permanent_careof', 'permanent_village', 'permanent_post', 'permanent_postcode',
-      'ssc_roll', 'ssc_result', 'ssc_year',
-      'hsc_roll', 'hsc_result', 'hsc_year',
-      'gra_institute', 'gra_subject', 'gra_result', 'gra_year'
-    ];
-    textFields.forEach(key => {
-      const el = document.getElementById('f_' + key);
-      if (el && p[key] !== undefined && p[key] !== null) el.value = p[key];
-    });
+let autoSaveTimeout = null;
 
-    const selectFields = [
-      'gender', 'religion', 'marital_status', 'nid', 'breg', 'passport',
-      'quota', 'dep_status',
-      'ssc_exam', 'ssc_board', 'ssc_result_type', 'ssc_group',
-      'hsc_exam', 'hsc_board', 'hsc_result_type', 'hsc_group',
-      'gra_exam', 'gra_duration', 'gra_result_type'
-    ];
-    selectFields.forEach(key => {
-      const el = document.getElementById('f_' + key);
-      if (el && p[key] !== undefined && p[key] !== null) {
-        setSelectCaseInsensitive(el, p[key]);
-      }
-    });
+function autoSaveForm() {
+  if ($("formView").classList.contains("hidden")) return;
 
-    if (p.present_district) {
-      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.present_district).toLowerCase());
-      presDistSelect.value = distMatch || p.present_district;
-      updateUpazilas(presDistSelect.value, presUpaSelect, p.present_upazila);
-    }
-    if (p.permanent_district) {
-      const distMatch = Object.keys(BD_LOCATIONS).find(d => d.toLowerCase() === String(p.permanent_district).toLowerCase());
-      permDistSelect.value = distMatch || p.permanent_district;
-      updateUpazilas(permDistSelect.value, permUpaSelect, p.permanent_upazila);
-    }
+  const statusEl = $("autoSaveStatus");
+  if (statusEl) statusEl.textContent = "Saving...";
 
-    listView.style.display = 'none';
-    formView.style.display = 'block';
-    setStatus(`Editing profile: ${p.name}`);
-  }
+  clearTimeout(autoSaveTimeout);
+  autoSaveTimeout = setTimeout(async () => {
+    const name = $("f_name").value.trim();
+    const hasAnyValue = FIELD_KEYS.some((k) => $("f_" + k) && $("f_" + k).value.trim() !== "") ||
+      currentPhotoBase64 || currentSignBase64;
 
-  function isSmallPopup() {
-    const params = new URLSearchParams(window.location.search);
-    return !params.has('tab') && window.innerWidth < 500;
-  }
-
-  function openInFullTab(queryStr) {
-    const runtimeAPI = (typeof browser !== 'undefined' && browser.runtime) ? browser.runtime : chrome.runtime;
-    const tabsAPI = (typeof browser !== 'undefined' && browser.tabs) ? browser.tabs : chrome.tabs;
-    tabsAPI.create({ url: runtimeAPI.getURL(`popup.html?tab=1&${queryStr}`) });
-    window.close();
-  }
-
-  function openFormForEdit(p) {
-    if (isSmallPopup()) {
-      openInFullTab(`edit=${encodeURIComponent(String(p.id))}`);
-      return;
-    }
-    populateFormForEdit(p);
-  }
-
-  document.getElementById('openAddBtn').addEventListener('click', () => {
-    if (isSmallPopup()) {
-      openInFullTab('add=1');
-      return;
-    }
-    resetForm();
-    listView.style.display = 'none';
-    formView.style.display = 'block';
-    setStatus('Enter candidate details and click Save Profile');
-  });
-
-  document.getElementById('cancelAddBtn').addEventListener('click', () => {
-    formView.style.display = 'none';
-    listView.style.display = 'block';
-    setStatus('Ready');
-  });
-
-  document.getElementById('saveProfileBtn').addEventListener('click', () => {
-    const name = document.getElementById('f_name').value.trim();
-    if (!name) {
-      setStatus('Applicant Name is required!', 'error');
+    if (!hasAnyValue) {
+      if (statusEl) statusEl.textContent = "✓ Auto-Save";
       return;
     }
 
-    const editId = document.getElementById('edit_id').value;
-    const profileObj = {
-      id: editId ? String(editId) : String(Date.now()),
-      name: name,
-      name_bn: document.getElementById('f_name_bn').value.trim(),
-      father: document.getElementById('f_father').value.trim(),
-      father_bn: document.getElementById('f_father_bn').value.trim(),
-      mother: document.getElementById('f_mother').value.trim(),
-      mother_bn: document.getElementById('f_mother_bn').value.trim(),
-      dob: document.getElementById('f_dob').value.trim(),
-      religion: document.getElementById('f_religion').value,
-      gender: document.getElementById('f_gender').value,
-      marital_status: document.getElementById('f_marital_status').value,
-      spouse_name: document.getElementById('f_spouse_name').value.trim(),
-      nid: document.getElementById('f_nid').value,
-      nid_no: document.getElementById('f_nid_no').value.trim(),
-      breg: document.getElementById('f_breg').value,
-      breg_no: document.getElementById('f_breg_no').value.trim(),
-      passport: document.getElementById('f_passport').value,
-      passport_no: document.getElementById('f_passport_no').value.trim(),
-      mobile: document.getElementById('f_mobile').value.trim(),
-      email: document.getElementById('f_email').value.trim(),
-      quota: document.getElementById('f_quota').value,
-      quota_details: document.getElementById('f_quota_details').value.trim(),
-      dep_status: document.getElementById('f_dep_status').value,
-      present_careof: document.getElementById('f_present_careof').value.trim(),
-      present_village: document.getElementById('f_present_village').value.trim(),
-      present_district: presDistSelect.value,
-      present_upazila: presUpaSelect.value,
-      present_post: document.getElementById('f_present_post').value.trim(),
-      present_postcode: document.getElementById('f_present_postcode').value.trim(),
-      permanent_careof: document.getElementById('f_permanent_careof').value.trim(),
-      permanent_village: document.getElementById('f_permanent_village').value.trim(),
-      permanent_district: permDistSelect.value,
-      permanent_upazila: permUpaSelect.value,
-      permanent_post: document.getElementById('f_permanent_post').value.trim(),
-      permanent_postcode: document.getElementById('f_permanent_postcode').value.trim(),
-      ssc_exam: document.getElementById('f_ssc_exam').value,
-      ssc_board: document.getElementById('f_ssc_board').value,
-      ssc_roll: document.getElementById('f_ssc_roll').value.trim(),
-      ssc_result_type: document.getElementById('f_ssc_result_type').value,
-      ssc_result: document.getElementById('f_ssc_result').value.trim(),
-      ssc_group: document.getElementById('f_ssc_group').value,
-      ssc_year: document.getElementById('f_ssc_year').value.trim(),
-      hsc_exam: document.getElementById('f_hsc_exam').value,
-      hsc_board: document.getElementById('f_hsc_board').value,
-      hsc_roll: document.getElementById('f_hsc_roll').value.trim(),
-      hsc_result_type: document.getElementById('f_hsc_result_type').value,
-      hsc_result: document.getElementById('f_hsc_result').value.trim(),
-      hsc_group: document.getElementById('f_hsc_group').value,
-      hsc_year: document.getElementById('f_hsc_year').value.trim(),
-      gra_exam: document.getElementById('f_gra_exam').value,
-      gra_institute: document.getElementById('f_gra_institute').value.trim(),
-      gra_subject: document.getElementById('f_gra_subject').value.trim(),
-      gra_duration: document.getElementById('f_gra_duration').value,
-      gra_result_type: document.getElementById('f_gra_result_type').value,
-      gra_result: document.getElementById('f_gra_result').value.trim(),
-      gra_year: document.getElementById('f_gra_year').value.trim()
+    let editId = $("editId").value;
+    if (!editId) {
+      editId = "cand_" + Date.now();
+      $("editId").value = editId;
+    }
+
+    const existing = profiles.find((p) => p.id === editId);
+    const data = {
+      ...(existing || {}),
+      id: editId,
+      photoBase64: currentPhotoBase64,
+      signatureBase64: currentSignBase64
     };
 
-    if (editId) {
-      const idx = profiles.findIndex(p => String(p.id) === String(editId));
-      if (idx !== -1) {
-        profiles[idx] = profileObj;
-      } else {
-        profiles.push(profileObj);
-      }
+    FIELD_KEYS.forEach((k) => {
+      data[k] = $("f_" + k) ? $("f_" + k).value.trim() : "";
+    });
+    if (!data.name) data.name = name || "Unnamed Candidate";
+
+    const idx = profiles.findIndex((p) => p.id === editId);
+    if (idx !== -1) {
+      profiles[idx] = data;
     } else {
-      profiles.push(profileObj);
+      profiles.unshift(data);
     }
 
-    saveProfilesToStorage(() => {
-      formView.style.display = 'none';
-      listView.style.display = 'block';
-      setStatus(editId ? `✓ Updated profile: ${name}` : `✓ Saved profile: ${name}`, 'success');
-    });
+    await saveProfilesToStorage();
+    if (statusEl) statusEl.textContent = "✓ Saved";
+  }, 250);
+}
+
+function bindAutoSaveListeners() {
+  FIELD_KEYS.forEach((k) => {
+    const el = $("f_" + k);
+    if (!el) return;
+    el.addEventListener("input", autoSaveForm);
+    el.addEventListener("change", autoSaveForm);
   });
+}
 
-  document.getElementById('importBtn').addEventListener('click', () => {
-    if (isSmallPopup()) {
-      openInFullTab('import=1');
-      return;
-    }
-    fileInput.click();
-  });
+function setSelectCaseInsensitive(el, val) {
+  if (!el || !val) return;
+  const target = String(val).toLowerCase().trim();
+  const matched = Array.from(el.options).find(
+    (o) => o.value.toLowerCase().trim() === target || o.text.toLowerCase().trim() === target
+  );
+  if (matched) {
+    el.value = matched.value;
+  } else {
+    const opt = document.createElement("option");
+    opt.value = val;
+    opt.textContent = val;
+    el.appendChild(opt);
+    el.value = val;
+  }
+}
 
-  fileInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
+function openForm(profile = null) {
+  $("listView").classList.add("hidden");
+  $("formView").classList.remove("hidden");
+  $("autoSaveStatus").textContent = "✓ Auto-Save";
 
-    let importedCount = 0;
-    let processed = 0;
+  if (profile) {
+    const normalized = normalizeProfile(profile);
+    $("formHeading").textContent = "Edit Candidate";
+    $("editId").value = normalized.id;
 
-    files.forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const parsed = JSON.parse(event.target.result);
-          const items = Array.isArray(parsed) ? parsed : [parsed];
-          items.forEach(item => {
-            if (item && item.name) {
-              item.id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-              profiles.push(item);
-              importedCount++;
-            }
-          });
-        } catch (err) {
-          setStatus(`Invalid JSON in ${file.name}`, 'error');
-        } finally {
-          processed++;
-          if (processed === files.length && importedCount > 0) {
-            saveProfilesToStorage(() => setStatus(`✓ Imported ${importedCount} profile(s)`, 'success'));
-          }
-        }
-      };
-      reader.readAsText(file);
-    });
-    fileInput.value = '';
-  });
-
-  document.getElementById('exportBtn').addEventListener('click', () => {
-    if (profiles.length === 0) {
-      setStatus('No profiles to export', 'error');
-      return;
-    }
-    const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'teletalk-profiles-backup.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    setStatus('✓ Exported backup JSON', 'success');
-  });
-
-  searchInput.addEventListener('input', (e) => renderList(e.target.value));
-
-  async function initApp() {
-    initDistricts();
-    await readProfilesFromStorage();
-    renderList();
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('add') === '1') {
-      resetForm();
-      listView.style.display = 'none';
-      formView.style.display = 'block';
-      setStatus('Enter candidate details and click Save Profile');
-    } else if (params.get('import') === '1') {
-      setStatus('Click "Import JSON" button above to choose your .json files');
-    } else if (params.has('edit')) {
-      const editTargetId = params.get('edit');
-      const target = profiles.find(p => String(p.id) === String(editTargetId));
-      if (target) {
-        populateFormForEdit(target);
+    FIELD_KEYS.forEach((k) => {
+      const el = $("f_" + k);
+      if (!el) return;
+      if (el.tagName === "SELECT") {
+        setSelectCaseInsensitive(el, normalized[k] || "");
       } else {
-        setStatus('Profile not found for editing.', 'error');
+        el.value = normalized[k] === "Unnamed Candidate" ? "" : (normalized[k] || "");
       }
+    });
+
+    populateUpazila("f_pres_upazila", $("f_pres_dist").value, normalized.pres_upazila || "");
+    populateUpazila("f_perm_upazila", $("f_perm_dist").value, normalized.perm_upazila || "");
+
+    currentPhotoBase64 = normalized.photoBase64 || "";
+    currentSignBase64 = normalized.signatureBase64 || "";
+  } else {
+    $("formHeading").textContent = "Add Candidate";
+    $("editId").value = "";
+    FIELD_KEYS.forEach((k) => {
+      const el = $("f_" + k);
+      if (!el) return;
+      if (k === "gender") el.value = "Male";
+      else if (k === "religion") el.value = "Islam";
+      else if (k === "marital") el.value = "Single";
+      else if (k === "quota" || k === "dep_status") el.value = "Not Applicable";
+      else if (k === "ssc_result_type" || k === "hsc_result_type") el.value = "GPA(out of 5)";
+      else el.value = "";
+    });
+    populateUpazila("f_pres_upazila", "");
+    populateUpazila("f_perm_upazila", "");
+    currentPhotoBase64 = "";
+    currentSignBase64 = "";
+  }
+
+  $("previewPhoto").src = isSafeImageDataUrl(currentPhotoBase64) ? currentPhotoBase64 : DEFAULT_AVATAR_SVG;
+  $("previewSign").src = isSafeImageDataUrl(currentSignBase64) ? currentSignBase64 : DEFAULT_SIGN_SVG;
+}
+
+$("btnShowAdd").addEventListener("click", () => openForm(null));
+$("btnBack").addEventListener("click", () => {
+  renderList($("searchInput").value);
+  $("formView").classList.add("hidden");
+  $("listView").classList.remove("hidden");
+});
+
+// Full Tab Button
+$("btnFullTab").addEventListener("click", () => {
+  api.tabs.create({ url: api.runtime.getURL("popup.html?fulltab=1") });
+});
+
+// Search
+$("searchInput").addEventListener("input", (e) => {
+  renderList(e.target.value);
+});
+
+// JSON Export & Import (Supports both old & new JSON formats + Firefox fix + duplicate prevention)
+function normText(val) {
+  return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function normIdValue(val) {
+  return String(val || "").trim().toLowerCase().replace(/[\s-]+/g, "");
+}
+
+function normMobile(val) {
+  const digits = String(val || "").replace(/\D/g, "");
+  if (digits.length === 13 && digits.startsWith("880")) {
+    return digits.slice(2);
+  }
+  if (digits.length === 10 && digits.startsWith("1")) {
+    return "0" + digits;
+  }
+  return digits;
+}
+
+function isDuplicateProfile(candidate, existingList, rawHasId) {
+  const cName = normText(candidate.name);
+  const cFather = normText(candidate.father);
+  const cDob = normText(candidate.dob);
+  const cMobile = normMobile(candidate.mobile);
+  const cNid = normIdValue(candidate.nid);
+  const cBreg = normIdValue(candidate.breg);
+  const cSscRoll = normIdValue(candidate.ssc_roll);
+  const cSscBoard = normText(candidate.ssc_board);
+  const cSscYear = normIdValue(candidate.ssc_year);
+
+  return existingList.some((p) => {
+    if (rawHasId && p.id && candidate.id && p.id === candidate.id) {
+      return true;
+    }
+
+    const pNid = normIdValue(p.nid);
+    if (cNid.length >= 6 && pNid.length >= 6 && cNid === pNid) {
+      return true;
+    }
+
+    const pBreg = normIdValue(p.breg);
+    if (cBreg.length >= 6 && pBreg.length >= 6 && cBreg === pBreg) {
+      return true;
+    }
+
+    const pSscRoll = normIdValue(p.ssc_roll);
+    const pSscBoard = normText(p.ssc_board);
+    const pSscYear = normIdValue(p.ssc_year);
+    const pName = normText(p.name);
+    if (cSscRoll && cSscYear && pSscRoll && pSscYear && cSscRoll === pSscRoll && cSscYear === pSscYear) {
+      if (cSscBoard && pSscBoard) {
+        if (cSscBoard === pSscBoard) return true;
+      } else if (cName && cName !== "unnamed candidate" && cName === pName) {
+        return true;
+      }
+    }
+
+    const pMobile = normMobile(p.mobile);
+    if (
+      cName &&
+      cName !== "unnamed candidate" &&
+      cMobile.length >= 8 &&
+      cName === pName &&
+      cMobile === pMobile
+    ) {
+      return true;
+    }
+
+    const pFather = normText(p.father);
+    const pDob = normText(p.dob);
+    if (
+      cName &&
+      cName !== "unnamed candidate" &&
+      cDob &&
+      cFather &&
+      cName === pName &&
+      cDob === pDob &&
+      cFather === pFather
+    ) {
+      return true;
+    }
+
+    return false;
+  });
+}
+
+$("btnExportJson").addEventListener("click", () => {
+  if (profiles.length === 0) {
+    showToast("No profiles to export!");
+    return;
+  }
+  const blob = new Blob([JSON.stringify(profiles, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `teletalk_profiles_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Exported with photos & signatures!");
+});
+
+$("btnImportJson").addEventListener("click", () => {
+  if (isFirefox && !isFullTab) {
+    api.tabs.create({ url: api.runtime.getURL("popup.html?fulltab=1&import=1") });
+    return;
+  }
+  $("jsonFileInput").click();
+});
+
+$("btnBannerSelectJson").addEventListener("click", () => $("jsonFileInput").click());
+$("btnDismissImportBanner").addEventListener("click", () => {
+  $("importBanner").classList.add("hidden");
+});
+
+$("jsonFileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      const list = Array.isArray(imported) ? imported : [imported];
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      list.forEach((rawItem) => {
+        if (!rawItem || typeof rawItem !== "object" || Array.isArray(rawItem)) {
+          return;
+        }
+        const rawHasId = Boolean(rawItem.id && String(rawItem.id).trim());
+        const item = normalizeProfile(rawItem);
+        if (isDuplicateProfile(item, profiles, rawHasId)) {
+          skippedCount++;
+          return;
+        }
+        profiles.push(item);
+        addedCount++;
+      });
+
+      if (addedCount > 0) {
+        await saveProfilesToStorage();
+        renderList($("searchInput").value);
+      }
+      $("importBanner").classList.add("hidden");
+
+      if (addedCount > 0 && skippedCount > 0) {
+        showToast(`Imported ${addedCount} new, skipped ${skippedCount} duplicate(s)!`);
+      } else if (addedCount > 0) {
+        showToast(`Imported ${addedCount} profile(s)!`);
+      } else if (skippedCount > 0) {
+        showToast(`Skipped ${skippedCount} duplicate profile(s)!`);
+      } else {
+        showToast("No profiles found in JSON file!");
+      }
+    } catch (err) {
+      showToast("Invalid JSON file!");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+// ==========================================
+// INTERACTIVE CROPPER (300x300 & 300x80)
+// ==========================================
+$("btnSelectPhoto").addEventListener("click", () => $("inputPhoto").click());
+$("btnSelectSign").addEventListener("click", () => $("inputSign").click());
+
+$("inputPhoto").addEventListener("change", (e) => initCropper(e.target.files[0], "photo"));
+$("inputSign").addEventListener("change", (e) => initCropper(e.target.files[0], "sign"));
+
+function initCropper(file, mode) {
+  if (!file) return;
+  cropMode = mode;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    rawImg = new Image();
+    rawImg.onload = () => {
+      const targetW = 300;
+      const targetH = mode === "photo" ? 300 : 80;
+      const stage = $("cropStage");
+      const canvas = $("cropCanvas");
+
+      stage.style.width = targetW + "px";
+      stage.style.height = targetH + "px";
+      canvas.width = targetW;
+      canvas.height = targetH;
+
+      $("cropTitle").textContent = mode === "photo" ? "Crop Photo (300×300 px)" : "Crop Signature (300×80 px)";
+
+      // Fit image initially
+      const scaleX = targetW / rawImg.width;
+      const scaleY = targetH / rawImg.height;
+      imgScale = Math.max(scaleX, scaleY);
+      $("cropZoom").value = imgScale.toFixed(2);
+
+      imgX = (targetW - rawImg.width * imgScale) / 2;
+      imgY = (targetH - rawImg.height * imgScale) / 2;
+
+      drawCropCanvas();
+      $("cropModal").classList.remove("hidden");
+    };
+    rawImg.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function drawCropCanvas() {
+  const canvas = $("cropCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (cropMode === "sign") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.drawImage(rawImg, imgX, imgY, rawImg.width * imgScale, rawImg.height * imgScale);
+}
+
+$("cropZoom").addEventListener("input", (e) => {
+  const canvas = $("cropCanvas");
+  const prevScale = imgScale;
+  imgScale = parseFloat(e.target.value);
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  imgX = cx - ((cx - imgX) / prevScale) * imgScale;
+  imgY = cy - ((cy - imgY) / prevScale) * imgScale;
+  drawCropCanvas();
+});
+
+const cropStage = $("cropStage");
+cropStage.addEventListener("pointerdown", (e) => {
+  isDragging = true;
+  startX = e.clientX - imgX;
+  startY = e.clientY - imgY;
+  cropStage.setPointerCapture(e.pointerId);
+});
+
+cropStage.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  imgX = e.clientX - startX;
+  imgY = e.clientY - startY;
+  drawCropCanvas();
+});
+
+cropStage.addEventListener("pointerup", () => {
+  isDragging = false;
+});
+
+$("btnCancelCrop").addEventListener("click", () => {
+  $("cropModal").classList.add("hidden");
+  $("inputPhoto").value = "";
+  $("inputSign").value = "";
+});
+
+// Helper: Calculate exact byte size of Base64 DataURL
+function getBase64ByteSize(dataUrl) {
+  const base64 = dataUrl.split(",")[1] || "";
+  const padding = (base64.match(/=+$/) || [""])[0].length;
+  return Math.floor((base64.length * 3) / 4) - padding;
+}
+
+// Helper: Ensure Photo stays under 100 KB for Teletalk
+function compressPhotoToLimit(canvas) {
+  const MAX_BYTES = 98 * 1024;
+  let quality = 0.9;
+  let dataUrl = canvas.toDataURL("image/jpeg", quality);
+  let size = getBase64ByteSize(dataUrl);
+
+  while (size > MAX_BYTES && quality > 0.3) {
+    quality -= 0.08;
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    size = getBase64ByteSize(dataUrl);
+  }
+
+  return dataUrl;
+}
+
+// Helper: Ensure Signature stays strictly within 3 KB - 60 KB for Teletalk
+function compressSignatureToRange(canvas) {
+  const MIN_BYTES = 3.2 * 1024;
+  const MAX_BYTES = 58 * 1024;
+
+  let quality = 0.85;
+  let dataUrl = canvas.toDataURL("image/jpeg", quality);
+  let size = getBase64ByteSize(dataUrl);
+
+  while (size > MAX_BYTES && quality > 0.15) {
+    quality -= 0.08;
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    size = getBase64ByteSize(dataUrl);
+  }
+
+  if (size < MIN_BYTES) {
+    dataUrl = canvas.toDataURL("image/jpeg", 1.0);
+    size = getBase64ByteSize(dataUrl);
+
+    if (size < MIN_BYTES) {
+      const base64Data = dataUrl.split(",")[1];
+      const binaryStr = atob(base64Data);
+      const needed = Math.ceil(MIN_BYTES - binaryStr.length) + 128;
+      const paddedBinary = binaryStr + "\0".repeat(needed);
+      dataUrl = "data:image/jpeg;base64," + btoa(paddedBinary);
     }
   }
 
-  initApp();
+  return dataUrl;
+}
+
+$("btnApplyCrop").addEventListener("click", () => {
+  const canvas = $("cropCanvas");
+
+  if (cropMode === "photo") {
+    const dataUrl = compressPhotoToLimit(canvas);
+    const kb = (getBase64ByteSize(dataUrl) / 1024).toFixed(1);
+    currentPhotoBase64 = dataUrl;
+    $("previewPhoto").src = dataUrl;
+    showToast(`Photo saved (${kb} KB)!`);
+  } else {
+    const dataUrl = compressSignatureToRange(canvas);
+    const kb = (getBase64ByteSize(dataUrl) / 1024).toFixed(1);
+    currentSignBase64 = dataUrl;
+    $("previewSign").src = dataUrl;
+    showToast(`Signature saved (${kb} KB)!`);
+  }
+
+  autoSaveForm();
+  $("cropModal").classList.add("hidden");
+  $("inputPhoto").value = "";
+  $("inputSign").value = "";
 });
+
+initDropdowns();
+bindAutoSaveListeners();
+loadProfiles();
