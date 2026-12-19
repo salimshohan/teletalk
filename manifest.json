@@ -1,27 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Teletalk Jobs AutoFill",
-  "short_name": "Teletalk Jobs",
-  "version": "1.0.0",
-  "description": "One-click multi-candidate form auto-filler for Bangladesh Teletalk government job portals. Supports local profile storage and JSON import/export.",
+  "version": "1.2.0",
+  "description": "Smart multi-candidate auto-filler for Bangladesh Teletalk government job portals with photo/signature cropper, JSON backup, and instant PDF CV generator.",
   "author": "Salim Hosen Shohan",
-  "icons": {
-    "16": "icons/icon16.png",
-    "32": "icons/icon32.png",
-    "64": "icons/icon64.png",
-    "128": "icons/icon128.png"
-  },
   "permissions": [
+    "storage",
     "activeTab",
-    "scripting",
-    "storage"
+    "scripting"
   ],
   "host_permissions": [
     "*://*.teletalk.com.bd/*"
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Teletalk Jobs AutoFill (Ctrl+Shift+F)",
+    "default_title": "Teletalk Jobs AutoFill",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -29,12 +22,18 @@
       "128": "icons/icon128.png"
     }
   },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "64": "icons/icon64.png",
+    "128": "icons/icon128.png"
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": {
         "default": "Ctrl+Shift+F"
       },
-      "description": "Open Teletalk Jobs AutoFill Popup"
+      "description": "Open Teletalk Jobs AutoFill"
     }
   },
   "browser_specific_settings": {
@@ -44,6 +43,9 @@
       "data_collection_permissions": {
         "required": ["none"]
       }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }
