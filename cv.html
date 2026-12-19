@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Curriculum Vitae - PDF Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 20px;
+    }
+
+    .top-bar {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #0ea5e9);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-print {
+      background: #ffffff;
+      color: #4f46e5;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-print:hover {
+      background: #eef2ff;
+    }
+
+    /* A4 Page Container */
+    .cv-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 18mm 18mm;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .cv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2.5px solid #1e3a8a;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cv-header-left h1 {
+      font-size: 22px;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .cv-header-left p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .cv-photo {
+      width: 115px;
+      height: 115px;
+      object-fit: cover;
+      border: 1.5px solid #94a3b8;
+      padding: 2px;
+    }
+
+    .cv-section {
+      margin-bottom: 16px;
+    }
+
+    .cv-section-title {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-left: 4px solid #1e3a8a;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .objective-text {
+      font-size: 12.5px;
+      line-height: 1.6;
+      text-align: justify;
+      color: #1e293b;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .edu-table th, .edu-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .edu-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .info-table td {
+      padding: 4px 6px;
+      vertical-align: top;
+      font-size: 12.5px;
+    }
+
+    .info-table td:first-child {
+      width: 175px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .cv-footer {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .sign-box {
+      text-align: center;
+      width: 180px;
+    }
+
+    .sign-box img {
+      width: 150px;
+      height: 40px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px;
+    }
+
+    .sign-line {
+      border-top: 1.5px solid #334155;
+      padding-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .top-bar {
+        display: none !important;
+      }
+      .cv-page {
+        box-shadow: none;
+        width: 100%;
+        padding: 12mm 14mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>📄 Professional Curriculum Vitae Preview</span>
+    <button id="btnDownloadPdf" class="btn-print">⬇️ Save / Download as PDF</button>
+  </div>
+
+  <div class="cv-page" id="cvContainer"></div>
+
+  <script src="cv.js"></script>
+</body>
+</html>
