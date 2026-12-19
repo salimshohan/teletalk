@@ -1,132 +1,212 @@
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'FILL_FORM') {
-    fillTeletalkForm(request.data);
+(function () {
+  if (window.__teletalkAutoFillInjected) return;
+  window.__teletalkAutoFillInjected = true;
+
+  const api = typeof browser !== "undefined" ? browser : chrome;
+
+  function setInputValue(selectors, value) {
+    if (value === undefined || value === null || value === "") return;
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.value = value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+        return;
+      }
+    }
   }
-});
 
-function setFieldValue(idOrName, value) {
-  if (value === undefined || value === null || value === '') return false;
-  let el = document.getElementById(idOrName) || document.querySelector(`[name="${idOrName}"]`);
-  if (!el) return false;
+  function setSelectValue(selectors, value) {
+    if (value === undefined || value === null || value === "") return;
+    const target = String(value).toLowerCase().trim();
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      if (el && el.tagName === "SELECT") {
+        for (const opt of el.options) {
+          const optVal = opt.value.toLowerCase().trim();
+          const optText = opt.text.toLowerCase().trim();
+          if (
+            optVal === target ||
+            optText === target ||
+            (target.length > 2 && optText.includes(target))
+          ) {
+            el.value = opt.value;
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  }
 
-  if (el.tagName === 'SELECT') {
-    let valStr = String(value).trim().toLowerCase();
-    let matched = Array.from(el.options).find(
-      opt => opt.value.trim().toLowerCase() === valStr || opt.text.trim().toLowerCase() === valStr
-    );
-    if (matched) {
-      el.value = matched.value;
+  // Convert Base64 DataURL to File and inject into <input type="file">
+  function injectFileInput(selectors, base64Data, fileName) {
+    if (!base64Data) return;
+    try {
+      const arr = base64Data.split(",");
+      const mime = arr[0].match(/:(.*?);/)[1] || "image/jpeg";
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      const file = new File([u8arr], fileName, { type: mime });
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+
+      for (const sel of selectors) {
+        const input = document.querySelector(sel);
+        if (input && input.type === "file") {
+          input.files = dataTransfer.files;
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          break;
+        }
+      }
+    } catch (e) {
+      console.error("File injection error:", e);
+    }
+  }
+
+  function fillForm(p) {
+    // Basic Info
+    setInputValue(["#name", "input[name='name']", "input[name='applicant_name']"], p.name);
+    setInputValue(["#name_bn", "input[name='name_bn']", "input[name='applicant_name_bn']"], p.name_bn);
+    setInputValue(["#father", "input[name='father']", "input[name='father_name']"], p.father);
+    setInputValue(["#father_bn", "input[name='father_bn']", "input[name='father_name_bn']"], p.father_bn);
+    setInputValue(["#mother", "input[name='mother']", "input[name='mother_name']"], p.mother);
+    setInputValue(["#mother_bn", "input[name='mother_bn']", "input[name='mother_name_bn']"], p.mother_bn);
+
+    setInputValue(["#dob", "input[name='dob']", "input[name='date_of_birth']"], p.dob);
+    setSelectValue(["#gender", "select[name='gender']"], p.gender);
+    setSelectValue(["#religion", "select[name='religion']"], p.religion);
+    setSelectValue(["#marital", "select[name='marital_status']", "select[name='marital']"], p.marital);
+
+    // National ID (Yes / No)
+    if (p.nid && p.nid !== "No") {
+      setSelectValue(["#nid", "select[name='nid']"], "Yes");
+      setTimeout(() => {
+        setInputValue(["#nid_no", "input[name='nid_no']", "input[name='national_id']"], p.nid);
+      }, 200);
     } else {
-      return false;
+      setSelectValue(["#nid", "select[name='nid']"], "No");
     }
-  } else if (el.type === 'checkbox') {
-    if (el.checked !== Boolean(value)) {
-      el.click();
-      el.checked = Boolean(value);
+
+    // Birth Registration (Yes / No)
+    if (p.breg && p.breg !== "No") {
+      setSelectValue(["#breg", "select[name='breg']"], "Yes");
+      setTimeout(() => {
+        setInputValue(["#breg_no", "input[name='breg_no']", "input[name='birth_reg']"], p.breg);
+      }, 200);
+    } else {
+      setSelectValue(["#breg", "select[name='breg']"], "No");
     }
-  } else {
-    el.value = value;
-  }
 
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  return true;
-}
-
-async function waitAndSetSelect(idOrName, value, maxWaitMs = 5000) {
-  if (!value) return;
-  const start = Date.now();
-  while (Date.now() - start < maxWaitMs) {
-    let el = document.getElementById(idOrName) || document.querySelector(`[name="${idOrName}"]`);
-    if (el && el.options.length > 1) {
-      if (setFieldValue(idOrName, value)) return;
+    // Passport ID (Yes / No)
+    if (p.passport_no) {
+      setSelectValue(["#passport", "select[name='passport']"], "Yes");
+      setTimeout(() => {
+        setInputValue(["#passport_no", "input[name='passport_no']"], p.passport_no);
+      }, 200);
+    } else {
+      setSelectValue(["#passport", "select[name='passport']"], p.passport || "No");
     }
-    await new Promise(r => setTimeout(r, 200));
+
+    setInputValue(["#mobile", "input[name='mobile']", "input[name='mobile_no']"], p.mobile);
+    setInputValue(["#confirm_mobile", "input[name='confirm_mobile']"], p.mobile);
+    setInputValue(["#email", "input[name='email']"], p.email);
+
+    // Quota
+    const quotaVal = p.quota || "Not Applicable";
+    if (!setSelectValue(["#quota", "select[name='quota']"], quotaVal)) {
+      if (quotaVal === "Non Quota") {
+        setSelectValue(["#quota", "select[name='quota']"], "Not Applicable");
+      } else if (quotaVal === "Not Applicable") {
+        setSelectValue(["#quota", "select[name='quota']"], "Non Quota");
+      }
+    }
+
+    // Departmental Status
+    setSelectValue(
+      ["#dep_status", "select[name='dep_status']", "select[name='departmental_status']"],
+      p.dep_status || "Not Applicable"
+    );
+
+    // Present Address
+    setInputValue(["#present_careof", "input[name='present_careof']"], p.pres_care);
+    setInputValue(["#present_village", "input[name='present_village']"], p.pres_vill);
+    setSelectValue(["#present_district", "select[name='present_district']"], p.pres_dist);
+    setTimeout(() => {
+      setSelectValue(["#present_upazila", "select[name='present_upazila']"], p.pres_upazila);
+    }, 450);
+    setInputValue(["#present_post", "input[name='present_post']"], p.pres_po);
+    setInputValue(["#present_postcode", "input[name='present_postcode']"], p.pres_pc);
+
+    // Permanent Address
+    setInputValue(["#permanent_careof", "input[name='permanent_careof']"], p.perm_care);
+    setInputValue(["#permanent_village", "input[name='permanent_village']"], p.perm_vill);
+    setSelectValue(["#permanent_district", "select[name='permanent_district']"], p.perm_dist);
+    setTimeout(() => {
+      setSelectValue(["#permanent_upazila", "select[name='permanent_upazila']"], p.perm_upazila);
+    }, 450);
+    setInputValue(["#permanent_post", "input[name='permanent_post']"], p.perm_po);
+    setInputValue(["#permanent_postcode", "input[name='permanent_postcode']"], p.perm_pc);
+
+    // SSC
+    setSelectValue(["#ssc_exam", "select[name='ssc_exam']"], p.ssc_exam);
+    setSelectValue(["#ssc_board", "select[name='ssc_board']"], p.ssc_board);
+    setInputValue(["#ssc_roll", "input[name='ssc_roll']"], p.ssc_roll);
+    setSelectValue(["#ssc_group", "select[name='ssc_group']"], p.ssc_group);
+    setSelectValue(["#ssc_year", "select[name='ssc_year']"], p.ssc_year);
+
+    if (p.ssc_gpa) {
+      const resType = p.ssc_result_type || "GPA(out of 5)";
+      if (!setSelectValue(["#ssc_result_type", "select[name='ssc_result_type']", "#ssc_result", "select[name='ssc_result']"], resType)) {
+        setSelectValue(["#ssc_result_type", "select[name='ssc_result_type']", "#ssc_result", "select[name='ssc_result']"], "GPA");
+      }
+      setTimeout(() => {
+        setInputValue(["#ssc_result", "input[name='ssc_result']", "#ssc_gpa", "input[name='ssc_gpa']"], p.ssc_gpa);
+      }, 300);
+    }
+
+    // HSC
+    if (p.hsc_exam || p.hsc_roll) {
+      const hscCheck = document.querySelector("#if_applicable_hsc, input[name='if_applicable_hsc']");
+      if (hscCheck && !hscCheck.checked) hscCheck.click();
+      setTimeout(() => {
+        setSelectValue(["#hsc_exam", "select[name='hsc_exam']"], p.hsc_exam);
+        setSelectValue(["#hsc_board", "select[name='hsc_board']"], p.hsc_board);
+        setInputValue(["#hsc_roll", "input[name='hsc_roll']"], p.hsc_roll);
+        setSelectValue(["#hsc_group", "select[name='hsc_group']"], p.hsc_group);
+        setSelectValue(["#hsc_year", "select[name='hsc_year']"], p.hsc_year);
+
+        if (p.hsc_gpa) {
+          const resType = p.hsc_result_type || "GPA(out of 5)";
+          if (!setSelectValue(["#hsc_result_type", "select[name='hsc_result_type']", "#hsc_result", "select[name='hsc_result']"], resType)) {
+            setSelectValue(["#hsc_result_type", "select[name='hsc_result_type']", "#hsc_result", "select[name='hsc_result']"], "GPA");
+          }
+          setTimeout(() => {
+            setInputValue(["#hsc_result", "input[name='hsc_result']", "#hsc_gpa", "input[name='hsc_gpa']"], p.hsc_gpa);
+          }, 300);
+        }
+      }, 200);
+    }
+
+    // Inject Photo & Signature into File Inputs
+    injectFileInput(["#photo", "input[name='photo']", "input[id*='photo']"], p.photoBase64, "photo.jpg");
+    injectFileInput(["#signature", "input[name='signature']", "input[id*='sign']"], p.signatureBase64, "signature.jpg");
+
+    // Check Declaration
+    const decl = document.querySelector("#declaration, input[name='declaration'], input[type='checkbox'][required]");
+    if (decl && !decl.checked) decl.click();
   }
-}
 
-async function fillTeletalkForm(data) {
-  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-  setFieldValue('name', data.name);
-  setFieldValue('name_bn', data.name_bn);
-  setFieldValue('father', data.father);
-  setFieldValue('father_bn', data.father_bn);
-  setFieldValue('mother', data.mother);
-  setFieldValue('mother_bn', data.mother_bn);
-  setFieldValue('dob', data.dob);
-  setFieldValue('religion', data.religion);
-  setFieldValue('gender', data.gender);
-
-  setFieldValue('nid', data.nid);
-  setFieldValue('breg', data.breg);
-  setFieldValue('passport', data.passport);
-  setFieldValue('marital_status', data.marital_status);
-
-  await sleep(400);
-  setFieldValue('nid_no', data.nid_no);
-  setFieldValue('breg_no', data.breg_no);
-  setFieldValue('passport_no', data.passport_no);
-  setFieldValue('spouse_name', data.spouse_name);
-
-  setFieldValue('mobile', data.mobile);
-  setFieldValue('confirm_mobile', data.mobile);
-  setFieldValue('email', data.email);
-  setFieldValue('quota', data.quota);
-  setFieldValue('dep_status', data.dep_status);
-
-  await sleep(300);
-  setFieldValue('quota_details', data.quota_details);
-
-  setFieldValue('present_careof', data.present_careof);
-  setFieldValue('present_village', data.present_village);
-  setFieldValue('present_district', data.present_district);
-  setFieldValue('present_post', data.present_post);
-  setFieldValue('present_postcode', data.present_postcode);
-
-  setFieldValue('permanent_careof', data.permanent_careof);
-  setFieldValue('permanent_village', data.permanent_village);
-  setFieldValue('permanent_district', data.permanent_district);
-  setFieldValue('permanent_post', data.permanent_post);
-  setFieldValue('permanent_postcode', data.permanent_postcode);
-
-  waitAndSetSelect('present_upazila', data.present_upazila);
-  waitAndSetSelect('permanent_upazila', data.permanent_upazila);
-
-  setFieldValue('ssc_exam', data.ssc_exam);
-  setFieldValue('ssc_board', data.ssc_board);
-  setFieldValue('ssc_roll', data.ssc_roll);
-  setFieldValue('ssc_group', data.ssc_group);
-  setFieldValue('ssc_year', data.ssc_year);
-  setFieldValue('ssc_result_type', data.ssc_result_type);
-
-  if (data.hsc_exam) {
-    setFieldValue('if_applicable_hsc', true);
-    await sleep(300);
-    setFieldValue('hsc_exam', data.hsc_exam);
-    setFieldValue('hsc_board', data.hsc_board);
-    setFieldValue('hsc_roll', data.hsc_roll);
-    setFieldValue('hsc_group', data.hsc_group);
-    setFieldValue('hsc_year', data.hsc_year);
-    setFieldValue('hsc_result_type', data.hsc_result_type);
-  }
-
-  await sleep(500);
-  setFieldValue('ssc_result', data.ssc_result);
-  setFieldValue('hsc_result', data.hsc_result);
-
-  if (data.gra_exam) {
-    setFieldValue('if_applicable_gra', true);
-    await sleep(300);
-    setFieldValue('gra_exam', data.gra_exam);
-    setFieldValue('gra_institute', data.gra_institute);
-    setFieldValue('gra_year', data.gra_year);
-    setFieldValue('gra_subject', data.gra_subject);
-    setFieldValue('gra_duration', data.gra_duration);
-    setFieldValue('gra_result_type', data.gra_result_type);
-    await sleep(500);
-    setFieldValue('gra_result', data.gra_result);
-  }
-
-  setFieldValue('agree', true);
-}
+  api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.action === "FILL_TELETALK_FORM" && msg.profile) {
+      fillForm(msg.profile);
+      sendResponse({ status: "ok" });
+    }
+  });
+})();
